@@ -1,0 +1,114 @@
+# Toolchain and tasks. Every task is a portable ./scripts/*.py run through uv.
+#   mise install        tools below
+#   mise run setup      tools + Python deps + agents-cli skills (Claude Code by default) + labs check
+#   mise tasks          list tasks;  pass task arguments after --, e.g.  mise run test -- 3 --start
+
+[tools]
+python = "3.14"
+uv = "0.13"
+node = "24"            # agents-cli installs its ADK skills with `npx skills`
+gcloud = "595"         # Google Cloud CLI (capstone deploy, auth)
+terraform = "1.17"     # capstone foundation (deploy/terraform)
+
+[env]
+UV_PYTHON = "3.14"
+
+# ------------------------------------------------------------------------------------------------ setup
+[tasks.setup]
+description = "Install tools, sync Python deps, set up agents-cli + ADK skills (Claude Code), check labs"
+run = ["mise install", "uv run scripts/bootstrap.py"]
+
+[tasks."setup:skills"]
+description = "Re-run agents-cli setup only (e.g. -- --agent cursor)"
+run = "uv run scripts/bootstrap.py --skills-only"
+
+[tasks.doctor]
+description = "Check tools and model credentials"
+run = "uv run scripts/doctor.py"
+
+# ------------------------------------------------------------------------------------------------ labs
+[tasks."labs:generate"]
+description = "Regenerate labs/*/{start,solution} and solution/ from the annotated source/"
+run = "uv run scripts/labs.py generate"
+
+[tasks."labs:check"]
+description = "Fail if labs/ or solution/ is out of date with source/"
+run = "uv run scripts/labs.py check"
+
+[tasks."labs:list"]
+description = "List lessons and their TODO counts"
+run = "uv run scripts/labs.py list"
+
+[tasks.test]
+description = "Offline tests (no credentials): -- [1..10|capstone|final|all] [--start]"
+run = "uv run scripts/test.py"
+
+[tasks.web]
+description = "ADK dev UI for a lesson: -- <day> [--start] [--session sqlite]"
+run = "uv run scripts/lab.py web"
+
+[tasks.chat]
+description = "Terminal chat with a lesson's app: -- <day> [app] [--start]"
+run = "uv run scripts/lab.py run"
+
+[tasks.api]
+description = "ADK REST API server for a lesson: -- <day> [--start]"
+run = "uv run scripts/lab.py api"
+
+[tasks.diff]
+description = "Show what a lesson changes (start -> solution): -- <day>"
+run = "uv run scripts/lab.py diff"
+
+[tasks.services]
+description = "Run a lesson's supporting services locally (DMS MCP, labor API, parts A2A, OEM mock): -- <day>"
+run = "uv run scripts/services.py"
+
+[tasks.eval]
+description = "Eval gate with adk eval (needs a model): -- <day> [--num-runs N] [--manifest]"
+run = "uv run scripts/evals.py"
+
+[tasks.traces]
+description = "Print the latest local trace as a tree: -- [--all|--trace ID|--clear]"
+run = "uv run scripts/traces.py"
+
+[tasks.ci]
+description = "What CI runs: labs in sync + every tree's offline tests"
+run = ["uv run scripts/labs.py check", "uv run scripts/test.py all"]
+
+# ------------------------------------------------------------------------------------------------ capstone deploy
+[tasks."deploy:validate"]
+description = "Manifest schema + platform static checks"
+run = "uv run scripts/deploy.py validate"
+
+[tasks."deploy:infra"]
+description = "Terraform foundation (APIs, registry, service accounts, buckets, IAM)"
+run = "uv run scripts/deploy.py infra"
+
+[tasks."deploy:build"]
+description = "Build the platform image with Cloud Build (no local Docker)"
+run = "uv run scripts/deploy.py build"
+
+[tasks."deploy:release"]
+description = "Agent Runtime for sessions, then deploy shared services and the claim canary"
+run = ["uv run scripts/deploy.py runtime", "uv run scripts/deploy.py release"]
+
+[tasks."deploy:gate"]
+description = "Eval gate on the manifest-built app (blocks promotion on failure)"
+run = "uv run scripts/deploy.py gate"
+
+[tasks."deploy:promote"]
+description = "Shift traffic to the canary: -- [--percent N]"
+run = "uv run scripts/deploy.py promote"
+
+[tasks."deploy:all"]
+description = "validate -> infra -> build -> runtime -> release -> gate -> promote"
+run = "uv run scripts/deploy.py all"
+
+[tasks."deploy:status"]
+description = "Show deployed URLs and pipeline state"
+run = "uv run scripts/deploy.py status"
+
+# ------------------------------------------------------------------------------------------------ docs
+[tasks.page]
+description = "Render the learning plan to site/index.html"
+run = "uv run scripts/build_page.py"

@@ -2,31 +2,63 @@
 
 A study plan and lab workspace for Google's **Agent Development Kit (ADK) for Python**. It is written for architects designing a multi-tenant agent hosting platform on Google Cloud.
 
-**→ [The 10-day plan](adk-learning-plan/README.md)**
+- **[The 10-day plan](adk-learning-plan/README.md)**: objectives, reading, a lab, a quiz and platform implications for each day, plus a capstone and a gap list.
+- **[Labs](labs/README.md)**: a `start/` and a `solution/` for every lesson, building one running sample.
+- **[Full solution](solution/README.md)**: everything put together, including the manifest-driven Cloud Run deploy.
+- **[TIPS.md](TIPS.md)**: ADK behaviours and gotchas found while building this. Most aren't obvious from the docs.
 
-## What's here
+## Quick start
 
-| Path | Contents |
-|---|---|
-| [`adk-learning-plan/README.md`](adk-learning-plan/README.md) | The plan: 10 days plus a capstone. Each day has objectives, docs to read, a hands-on lab, a 5-question quiz with answers, and platform implications. It ends with a gap list of platform concerns ADK doesn't solve natively. |
-| [`scripts/build_page.py`](scripts/build_page.py) | Renders the plan into a single self-contained HTML page: `uv run scripts/build_page.py` |
-| [`site/index.html`](site/index.html) | The generated page. It is ready for GitHub Pages (deploy from branch, folder `/site`). |
+You only need [mise](https://mise.jdx.dev). It installs everything else: Python 3.14, uv, Node, gcloud and Terraform.
 
-Lab code for the running sample (`warranty/` with a mock DMS MCP server, a shared parts agent over A2A, and `platform_kit/`) is built up day by day as you work through the plan.
+```bash
+mise run setup               # tools, Python deps, .env, agents-cli + ADK skills for Claude Code
+mise run doctor              # check tools and model credentials
+mise run test -- 1           # lesson 1, offline (no credentials needed)
+mise run web -- 1 --start    # work on lesson 1 in the ADK dev UI (needs a model: edit .env)
+```
+
+Then for each lesson `N`:
+
+```bash
+mise run test -- N --start   # today's tests fail until you finish the TODOs in labs/dayNN/start
+mise run services -- N       # supporting services (from lesson 3): DMS MCP, labor API, parts A2A agent
+mise run web -- N --start    # try it
+mise run diff -- N           # compare with the reference solution
+```
+
+`mise tasks` lists everything. Task arguments go after `--`.
 
 ## The running sample
 
 The labs build one **automotive warranty claim** use case:
-- a mock Dealer Management System exposed as an **MCP** server;
+- a mock dealer management system exposed as an **MCP** server;
 - a shared **parts-lookup agent** exposed over **A2A**;
-- **platform-owned** plugins for audit, policy and telemetry;
-- a **manifest-driven** deployment to Cloud Run with tracing and an eval gate.
+- a deterministic claim **graph workflow** that pauses for an adjuster;
+- **platform-owned** plugins for audit, policy, PII and telemetry;
+- a **manifest-driven** deployment to Cloud Run with tracing, an eval gate and a canary.
+
+All names, VINs, part numbers and endpoints are fictitious sample data.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `adk-learning-plan/` | The plan (markdown). `mise run page` renders it to `site/index.html`. |
+| `source/` | **The annotated source of truth.** `# @lab N` markers record which lesson adds which code. |
+| `labs/dayNN/{start,solution}`, `labs/capstone/` | Generated from `source/` by `mise run labs:generate`. |
+| `solution/` | Generated: the full final solution, clean and runnable. |
+| `scripts/*.py` | Every mise task, as portable Python run through uv. |
+| `mise.toml`, `pyproject.toml`, `uv.lock` | Toolchain, tasks and dependencies (`google-adk==2.16.1`). |
+| `.mcp.json` | Registers the adk-docs MCP server for Claude Code. |
+
+## Coding with an AI agent
+
+`mise run setup` runs `agents-cli setup --agent claude-code --workspace`. That installs [agents-cli](https://github.com/google/agents-cli) and its ADK skills into `.claude/skills/` (see [adk.dev: coding with AI](https://adk.dev/tutorials/coding-with-ai/#agents-cli)). For other agents, run `mise run setup:skills -- --agent cursor` (or `--agent all`). `.mcp.json` gives Claude Code the ADK docs over MCP, and [CLAUDE.md](CLAUDE.md) explains the repo's conventions.
 
 ## Versions and currency
 
-The plan was verified on **2026-12-10** against `google-adk` **2.16.1**, https://adk.dev and [google/adk-python](https://github.com/google/adk-python). ADK changes quickly: 2.0 replaced workflow agents with graph `Workflow`s, and Agent Engine was renamed Agent Runtime. Items marked Preview or Deprecated, and the "Things I couldn't fully verify" section, are the first to recheck.
-
-All automotive names, VINs, part numbers and endpoints in the labs are fictitious sample data.
+Verified on **2026-12-10** against `google-adk` **2.16.1**, https://adk.dev and [google/adk-python](https://github.com/google/adk-python). ADK changes quickly: 2.0 replaced workflow agents with graph `Workflow`s, and Agent Engine was renamed Agent Runtime. Items marked Preview or Deprecated in the plan, and its "Things I couldn't fully verify" section, are the first to recheck.
 
 ## License
 

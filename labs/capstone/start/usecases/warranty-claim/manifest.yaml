@@ -1,0 +1,39 @@
+# Onboarding manifest: what a use-case team submits to the platform. The platform owns everything else.
+apiVersion: agentplatform.example.com/v1alpha1
+kind: UseCase
+metadata:
+  tenant: oem-na
+  name: warranty-claim
+  version: 1.0.0
+  owner: warranty-eng@oem.example
+runtime:
+  target: cloud-run            # cloud-run | agent-runtime | gke
+  region: us-central1
+  scaling: {min: 0, max: 5, concurrency: 20}
+  flight: {tag: canary, percent: 10}
+models:
+  default: fast                # platform model classes: fast | reasoning
+  overrides:
+    coverage_explainer: reasoning
+agents:
+  root: agents/root_agent.yaml # ADK YAML, the inner format; no platform tools in it
+tools:                         # resolved by the platform catalog, never raw URLs
+  - {name: dms, type: mcp, ref: catalog://mcp/dms, filter: [get_vehicle, get_service_history, check_coverage]}
+  - {name: labor, type: openapi, ref: catalog://openapi/labor}
+a2a:
+  - {name: parts_lookup, ref: catalog://a2a/parts-lookup, mode: tool}
+state:
+  sessions: durable            # durable | ephemeral
+  memory: in-memory            # in-memory | memory-bank
+  artifacts: gcs               # gcs | in-memory
+policies:
+  guardrails: [claim_ceiling, pii_redaction, tool_call_retry]
+  claim_ceiling_usd: 5000
+  audit: full
+  content_capture: none
+  max_llm_calls: 25
+eval:
+  sets: [evals/core.evalset.json]
+  config: evals/test_config.json
+  num_runs: 3
+  gate: required

@@ -1,0 +1,69 @@
+"""Tools for the warranty desk: DMS over MCP, labor times over OpenAPI, claim submission."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from google.adk.agents import Context
+from google.adk.tools import FunctionTool
+from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams, StreamableHTTPConnectionParams
+from google.adk.tools.openapi_tool import OpenAPIToolset
+from google.genai import types
+from mcp import StdioServerParameters
+
+from . import config
+
+TREE_ROOT = Path(__file__).resolve().parents[2]   # the folder that holds agents/, dms_mcp/, platform_kit/ ...
+DMS_TOOLS = ["get_vehicle", "get_service_history", "check_coverage"]
+
+
+def dms_toolset() -> McpToolset:
+    """The mock DMS over MCP: stdio for local labs, Streamable HTTP when DMS_MCP_URL is set."""
+    if config.DMS_MCP_URL:
+        return McpToolset(connection_params=StreamableHTTPConnectionParams(url=config.DMS_MCP_URL),
+                          tool_filter=DMS_TOOLS, header_provider=_dms_headers())
+    server = StdioServerParameters(command=sys.executable, args=[str(TREE_ROOT / "dms_mcp" / "server.py")],
+                                   cwd=str(TREE_ROOT))
+    return McpToolset(connection_params=StdioConnectionParams(server_params=server, timeout=20),
+                      tool_filter=DMS_TOOLS)
+
+
+def _dms_headers():
+    return None
+
+
+def labor_toolset() -> OpenAPIToolset:
+    """Labor-time lookups generated from an OpenAPI spec (see labor_api/openapi.yaml)."""
+    spec = (TREE_ROOT / "labor_api" / "openapi.yaml").read_text(encoding="utf-8")
+    spec = spec.replace("http://127.0.0.1:8300", config.LABOR_API_URL)
+    return OpenAPIToolset(spec_str=spec, spec_str_type="yaml",
+                          allow_private_network_access=config.LABOR_API_URL.startswith(("http://127.", "http://localhost")))
+
+
+async def submit_claim(vin: str, component: str, amount_usd: float, labor_opcode: str, ctx: Context) -> dict:
+    """Submit a warranty claim to the OEM for a covered repair.
+
+    Args:
+      vin: 17-character VIN.
+      component: Failed component (as used in check_coverage).
+      amount_usd: Total claim amount (parts + labor) in US dollars.
+      labor_opcode: Labor operation code from the labor-times lookup.
+    """
+    # TODO(lab 5): Number claims per dealer user (user: state), remember the last claim, and save a JSON artifact.
+    seq = int(ctx.state.get("claim_seq", 0)) + 1
+    ctx.state["claim_seq"] = seq
+    claim_id = f"WC-{seq:04d}"
+    return {"claim_id": claim_id, "status": "SUBMITTED", "amount_usd": amount_usd}
+
+
+def needs_confirmation(amount_usd: float, **_: object) -> bool:
+    """Ask the dealer to confirm large claims before they are sent."""
+    return float(amount_usd) > config.CONFIRM_ABOVE_USD
+
+
+submit_claim_tool = FunctionTool(submit_claim, require_confirmation=needs_confirmation)
+
+
+
+

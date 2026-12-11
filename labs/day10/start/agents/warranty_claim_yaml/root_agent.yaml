@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/google/adk-python/refs/heads/main/src/google/adk/agents/config_schemas/AgentConfig.json
+# Config-driven variant of the warranty desk. Code is referenced by dotted name; toolsets come from factories.
+name: warranty_desk_yaml
+model_code:
+  name: platform_kit.models.FAST
+description: Warranty desk defined in YAML (same tools as the Python version).
+instruction: |
+  You help dealership service advisors file warranty claims.
+  Use claim_intake to structure the request. Current draft: {claim_draft?}
+  Look the vehicle up in the DMS, call check_coverage before submit_claim, and never submit an uncovered claim.
+  Use the labor-times tools for the labor operation and coverage_explainer for plan questions.
+tools:
+  # YAML can't set `mode` (2.16.1), so claim_intake is exposed as an AgentTool, like a single_turn sub-agent.
+  - name: AgentTool
+    args:
+      agent: {config_path: claim_intake.yaml}
+  # TODO(lab 10): Reference the DMS and labor toolset factories (a factory is only called when args: is present).
+  - name: warranty_claim.tools.submit_claim_tool
+  - name: AgentTool
+    args:
+      agent: {config_path: coverage_explainer.yaml}
+before_agent_callbacks:
+  - name: warranty_claim.callbacks.seed_state
+before_tool_callbacks:
+  - name: warranty_claim.callbacks.validate_vin

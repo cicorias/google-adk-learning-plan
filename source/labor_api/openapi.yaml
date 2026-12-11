@@ -1,0 +1,53 @@
+# @file 3
+openapi: 3.0.3
+info:
+  title: Labor Times API (fictitious)
+  version: "1.0"
+  description: Flat-rate labor operations for warranty repairs. Sample data only.
+servers:
+  - url: http://127.0.0.1:8300
+paths:
+  /labor/operations:
+    get:
+      operationId: searchLaborOperations
+      summary: Find labor operations for a component
+      parameters:
+        - name: component
+          in: query
+          required: true
+          schema: { type: string }
+          description: Component name, e.g. transmission
+      responses:
+        "200":
+          description: Matching operations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/LaborOperation" }
+  /labor/operations/{opcode}:
+    get:
+      operationId: getLaborOperation
+      summary: Get one labor operation by opcode
+      parameters:
+        - name: opcode
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The operation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LaborOperation" }
+        "404":
+          description: Unknown opcode
+components:
+  schemas:
+    LaborOperation:
+      type: object
+      properties:
+        opcode: { type: string }
+        component: { type: string }
+        description: { type: string }
+        hours: { type: number }

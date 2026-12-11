@@ -1,0 +1,52 @@
+# @file 7
+openapi: 3.0.3
+info:
+  title: OEM Warranty Claims API (fictitious)
+  version: "3.0"
+  description: Submit warranty claims as the signed-in dealer user. Sample service only.
+servers:
+  - url: http://127.0.0.1:8400
+paths:
+  /claims:
+    post:
+      operationId: submitWarrantyClaim
+      summary: Submit a warranty claim
+      security:
+        - dealerOAuth: [claims.submit]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ClaimRequest" }
+      responses:
+        "201":
+          description: Claim accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClaimResponse" }
+        "401":
+          description: Missing or invalid bearer token
+components:
+  securitySchemes:
+    dealerOAuth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.example.com/authorize
+          tokenUrl: https://login.example.com/token
+          scopes: { claims.submit: Submit claims }
+  schemas:
+    ClaimRequest:
+      type: object
+      required: [vin, component, amount_usd, labor_opcode]
+      properties:
+        vin: { type: string }
+        component: { type: string }
+        amount_usd: { type: number }
+        labor_opcode: { type: string }
+    ClaimResponse:
+      type: object
+      properties:
+        claim_id: { type: string }
+        status: { type: string }
+        submitted_by: { type: string }

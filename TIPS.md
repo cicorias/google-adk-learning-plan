@@ -1,0 +1,139 @@
+# ADK tips and gotchas
+
+These are small facts about how Google ADK for Python (2.16.x) actually behaves. Each one was found while reading the source, running code, or building the labs in this repo. Most aren't obvious from the docs. Each tip says how it was checked:
+
+- **(ran)**: the code ran against `google-adk==2.16.1`.
+- **(src)**: read in the installed source.
+- **(docs)**: from adk.dev or the repo's CHANGELOG.
+
+---
+
+## Agents and composition
+
+- **A `Workflow` can be put straight into an agent's `tools=[...]`.** The LLM can then call a whole deterministic graph as one tool. A function decorated with `@node` can be a tool too, and it can pause for human input with `RequestInput`. Use `Workflow(input_schema=SomeModel)` to give the tool typed arguments. *(src: `contributing/samples/workflows/node_as_tool`)*
+- **…but a `Workflow` cannot be an `LlmAgent` sub-agent** (in `sub_agents=[...]`). The deprecation message on `SequentialAgent` says so outright. You can use tools, or make the Workflow the root. *(src)*
+- **`SequentialAgent`, `ParallelAgent` and `LoopAgent` are deprecated** in favour of `Workflow`. They still run, and emit a `DeprecationWarning`. *(ran)*
+- **`from google.adk import START` raises ImportError.** Use the string `"START"` in edges, or `from google.adk.workflow import START`. *(docs)*
+- **Function nodes get state injected by parameter name.** `def send_email(draft: str)` receives `state["draft"]`. The special parameter `node_input` receives the previous node's output, and any parameter typed `Context` receives the context. *(src: samples `request_input`)*
+- **A node's return value becomes the next node's `node_input`.** To route, return or yield `Event(route="X")`, with an edge like `(router, {"X": a, "Y": b})`. You can also yield `Event(state={...})` and `Event(message="...")` from plain generator functions. *(ran)*
+- **A `Workflow` copies agent nodes when it is built** (`wf.graph.nodes` holds the copies). Changing the original `Agent` object afterwards has no effect, for example swapping its model in a test. Change the node in `wf.graph.nodes` instead. *(ran)*
+- **Fan-out is a tuple of nodes, and fan-in is a `JoinNode`.** For example, `("START", (a, b, c), JoinNode(name="join"), aggregate)`. The join emits `{"a": ..., "b": ..., "c": ...}`, keyed by node name. *(src)*
+- **Human-in-the-loop in a graph:** yield `RequestInput(message=...)`. The person's reply becomes the *next* node's `node_input`. To use the reply inside the *same* node, decorate it with `@node(rerun_on_resume=True)` and read `ctx.resume_inputs[interrupt_id]`. *(src)*
+- **On the wire, `RequestInput` reaches clients as a function call named `adk_request_input`**, whose `id` is the interrupt id. To resume, send a `FunctionResponse(name="adk_request_input", id=<that id>, response={"text": "approve"})`. The next node receives `{"text": "approve"}` as `node_input`. *(ran)*
+- **When a paused workflow resumes, earlier node outputs are re-emitted as events from history.** The LLM nodes are not called again, so filter by route or status rather than counting events. *(ran)*
+- **Agent `mode`** (new in 2.x) can be `chat`, `task` or `single_turn`. `chat` sub-agents are reached with `transfer_to_agent` and take over the conversation. `task` and `single_turn` sub-agents are exposed to the parent *as tools*. Agents used as workflow nodes default to `single_turn`. *(src)*
+- **`LlmAgent.global_instruction` is deprecated.** Use `GlobalInstructionPlugin` on the `App`. *(src)*
+- **`Runner(plugins=...)` is deprecated.** Put plugins on `App(plugins=...)` and pass `Runner(app=app)`. *(src)*
+- **`adk web` and `adk run` load `app` before `root_agent`.** If `agent.py` exports an `App` named `app`, its plugins, compaction and resumability apply in the dev UI too. *(src: `cli/utils/agent_loader.py`)*
+- **The default model is `gemini-3.5-flash`** when no ancestor sets one. You can change it with `LlmAgent.set_default_model(...)`. *(src)*
+- **`output_schema` now works together with `tools`.** In 1.x it disabled tools. *(src)*
+- **`{key?}` in an instruction is optional templating.** A missing key renders as empty instead of raising. *(docs)*
+- **Instruction templates accept prefixed state keys:** `{user:dealer_id}`, `{app:labor_rate_usd?}`, `{temp:x}`. Only one `prefix:` is allowed, and the rest must be a Python identifier. Anything else is left in the text as-is, without an error. *(src: `_is_valid_state_name`)*
+
+## YAML (config) agents
+
+- **YAML agents reference code by dotted name.** For example `tools: [{name: my_pkg.tools.my_tool}]`, or `before_tool_callbacks: [{name: my_pkg.callbacks.cb}]`. *(src: samples `config/core_callback_config`)*
+- **A tool entry can name a *factory function* plus `args`.** The function is called as `fn(args: ToolArgsConfig) -> BaseTool`. This is the hook for platform-owned toolsets (MCP, OpenAPI) in YAML. *(src: `tools/tool_configs.py`)*
+- **Built-in tools are referenced by bare name**, with optional args. For `AgentTool`, the agent must be an `AgentRefConfig`: `args: {agent: {config_path: other.yaml}, skip_summarization: true}`. The docstring's `agent: ./other.yaml` fails validation in 2.16.1. *(ran)*
+- **YAML can define a graph:** use `agent_class: Workflow` with `edges:` lists. Code nodes are written like `.agent.process_input` (relative to the agent package) and other YAML agents like `generate_headline.yaml`. Routing maps work too, for example `- unrelated: generate_headline.yaml`. *(src: samples `workflows/loop_config`)*
+- **`output_schema` in YAML is a code reference**, for example `output_schema: {name: pkg.module.Model}`. *(src)*
+- **`model:` versus `model_code:`.** A string is resolved by the model registry. Use `model_code` when the model needs constructor arguments (LiteLlm, FallbackModel, ApigeeLlm). *(src)*
+- **A YAML tool entry that names a function only calls it as a factory when `args:` is present.** Without `args`, ADK registers the function itself as a function tool. *(src: `config_agent_utils._resolve_tools`)*
+- **`*_code` keys (`model_code`, `func_code`) import an attribute by dotted name; they never call it.** So `model_code` must point at a ready-built model object (or a model string). *(src: `resolve_code_reference`)*
+- **YAML agents can't set `mode` (2.16.1):** `LlmAgentConfig` rejects it as an extra field. Expose the agent with `name: AgentTool` (`args: {agent: {config_path: x.yaml}}`) to get single-turn, tool-style behaviour. *(ran)*
+- **YAML graph chains fan out with a nested list**, for example `- [pkg.mod.check_a, pkg.mod.check_b]`. They can reuse a `JoinNode` instance defined in Python by its dotted name. *(ran)*
+- **The YAML format is fine, but the `AgentConfig` *classes* are deprecated.** Config is now loaded by reflection onto class fields. The `adk create --type=config` help still says it is "not ready". *(src)*
+- **YAML can't express A2A agents.** Build `RemoteA2aAgent` in code (or in a factory function). *(docs)*
+
+## Tools
+
+- **`ToolContext` and `CallbackContext` are aliases of one class, `google.adk.agents.Context`.** *(src)*
+- **The context parameter is found by type annotation.** Any parameter typed `Context`, `ToolContext` or `CallbackContext` gets it, whatever its name. Otherwise ADK falls back to the name `tool_context`. The parameter is hidden from the tool schema. *(ran)*
+- **`FunctionTool(fn, require_confirmation=callable)`** decides per call, from the arguments, whether to ask. The client sees an `adk_request_confirmation` function call and replies `{"confirmed": bool, "payload": ...}`. *(src)*
+- **`OpenAPIToolset` refuses localhost, private and metadata addresses by default** (SSRF guard, since 2.13). Use `allow_private_network_access=True` for local labs. *(src)*
+- **OpenAPI operationIds are converted to snake_case** to make tool names: `getPart` becomes `get_part`. *(ran)*
+- **`AgentTool` keeps control in the parent, while `sub_agents` hands the conversation over.** `skip_summarization=True` returns the child's answer verbatim. *(src)*
+- **`ExecuteBashTool` always asks for confirmation, but its allowlist defaults to `("*",)`.** Set a `BashToolPolicy`. *(src)*
+
+## MCP
+
+- **MCP is a separate extra:** `google-adk[mcp]`. Without it, `McpToolset` fails with `ModuleNotFoundError: mcp`. *(ran)*
+- **The pin allows `mcp` 2.x, where `FastMCP` became `MCPServer`** (`from mcp.server.mcpserver import MCPServer`). On 2.x, older samples that import FastMCP break. *(ran)*
+- **`MCPServer.run(transport="streamable-http", host=..., port=..., stateless_http=True)`** is the shape for Cloud Run. *(src)*
+- **`MCPToolset` is the deprecated name. Use `McpToolset`.** *(src)*
+- **ADK injects W3C trace context into the MCP request's `_meta` field, not into HTTP headers.** Your MCP server must read it from the request metadata to join the trace. *(src: `mcp_tool.py`)*
+- **`McpToolset(header_provider=lambda ctx: {...})`** sets headers per request, for tenant, identity or correlation. *(src)*
+- **`to_mcp_server(agent)`** exposes a whole ADK agent as an MCP server, with one ADK session per MCP connection. *(src)*
+- **`RemoteMcpServer` is not a client.** It is a server-side MCP declaration for `ManagedAgent`, and ADK never connects to it itself. *(src)*
+
+## A2A
+
+- **A2A has been stable since 2.14.** With a2a-sdk 1.x, the agent card advertises protocol `1.0` at `/.well-known/agent-card.json`. *(ran)*
+- **The `port` passed to `to_a2a(agent, port=...)` is only written into the card.** It must match the port uvicorn actually listens on. *(src)*
+- **`to_a2a` returns a plain Starlette app**, so it gets no automatic server span. Wrap it in OpenTelemetry's ASGI middleware to join incoming traces. *(src)*
+- **ADK never injects `traceparent` on A2A calls itself.** On Agent Runtime it auto-instruments httpx. On Cloud Run or GKE, call `HTTPXClientInstrumentor().instrument()` yourself. *(src)*
+- **To authenticate A2A calls (e.g. Cloud Run ID tokens), pass `a2a_client_factory=ClientFactory(ClientConfig(httpx_client=httpx.AsyncClient(auth=...), streaming=False))`.** ADK's own default sets `streaming=False`, while a2a-sdk's `ClientConfig` defaults to `True`. The old `httpx_client=` argument is deprecated. *(src)*
+- **Behind Cloud Run, the card URL from `to_a2a` must use the public host, port 443 and https**, not the container's `PORT` (8080). This repo sets `PUBLIC_HOST`, `PUBLIC_PORT` and `PUBLIC_PROTOCOL` on the service after its first deploy. *(src)*
+- **`a2a_request_meta_provider` is `(InvocationContext, A2AMessage) -> dict`.** Use it to forward tenant or correlation metadata. *(src)*
+- **The default A2A task store is in-memory and bounded** (1 h, 10k tasks) and scoped per user (2.16). Use a durable store in production. *(docs: CHANGELOG)*
+- **`adk api_server --a2a` only mounts agent folders that contain a hand-written `agent.json`.** *(src)*
+
+## Sessions, state, memory, artifacts
+
+- **`temp:` state keys are never persisted.** They are also excluded from rewind deltas. *(src)*
+- **`app:` state is scoped to the ADK app name, not to a tenant.** Make app names tenant-qualified on a shared platform. *(src)*
+- **Rewind never deletes.** It appends a compensating event, which is good for audit. *(src)*
+- **Artifacts are versioned from 0.** A `user:` filename prefix makes an artifact visible across all of that user's sessions. *(src)*
+- **2.0 added `node_info` and `output` to events.** Hand-rolled session database schemas need migrating. *(docs)*
+
+## Callbacks and plugins
+
+- **`FunctionTool(require_confirmation=fn)` calls `fn` with the tool's own arguments as keywords, including the context parameter.** Give it a `**_` catch-all. *(src: `function_tool.py`)*
+- **A `before_tool_callback` that returns any non-None dict, even `{}`, skips the tool.** *(src)*
+- **Plugins run before agent callbacks, in registration order.** A plugin that returns a value skips the remaining plugins *and* the agent's own callbacks. That is why mandatory policy belongs in plugins. *(ran)*
+- **`on_agent_error_callback` and `on_run_error_callback` only notify.** The exception is always re-raised. *(src)*
+- **`get_fast_api_app(agents_dir=...)` serves every package in that folder.** To serve exactly one app, such as a manifest-built use case, point it at a folder holding a single package whose `agent.py` exports `app`. *(ran: `services/entry.py`)*
+- **`get_fast_api_app(extra_plugins=["pkg.mod.PluginClass"])`** takes fully qualified class names and instantiates them. It is the zero-code seam for injecting platform plugins. *(src)*
+- **`ToolCallIntegrityPlugin` HMAC-stamps function calls** and rejects tampered or unstamped ones. *(src)*
+
+## Auth
+
+- **There is no durable or encrypted credential store built in.** Only in-memory and session-state credential services exist. *(src)*
+- **Custom auth means subclassing `BaseAuthProvider`.** It needs `supported_auth_schemes` and `async get_auth_credential(auth_config, context)`. Register it with `CredentialManager.register_auth_provider(...)`. Entra on-behalf-of exchange goes here. *(src)*
+- **There is no native Microsoft Entra support.** Use standard OAuth2 or OIDC schemes against `login.microsoftonline.com`, plus Workload or Workforce Identity Federation for access to GCP. *(src)*
+
+## Observability
+
+- **Telemetry schema v2 is the default.** Spans are `invoke_workflow`, `invoke_node`, `invoke_agent`, `execute_tool` and `generate_content`. There is **no `call_llm` span** any more. *(src)*
+- **`ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` defaults to `true`**, so prompts land in spans. Set it to `false`, and set `ADK_TELEMETRY_IGNORE_RUN_CONFIG=1` to stop per-request overrides. *(src)*
+- **`adk telemetry enable|disable` is not OpenTelemetry.** It controls the ADK CLI's own usage metrics. *(src)*
+- **`get_fast_api_app` extracts incoming `traceparent`.** With FastAPI ≥0.142, native tracing parents the server span correctly. *(ran)*
+- **`maybe_set_otel_providers()` never overrides a global provider that is already set.** Initialise telemetry *before* building the app. *(src)*
+
+## Evaluation
+
+- **`adk eval` exits with code 1 on any failed case**, so it can be used directly as a CI gate. *(src)*
+- **`adk test` replays recorded LLM responses through a mock model.** It is deterministic and needs no network. `--rebuild` re-records. *(src)*
+- **Some metrics call the Agent Platform eval service** and need project credentials: `safety_v1`, `response_evaluation_score` and the `multi_turn_*` metrics. *(src)*
+
+## Models
+
+- **Any `claude-*` model string runs Claude on Vertex natively, with no LiteLLM.** Credentials come from ADC plus `GOOGLE_CLOUD_PROJECT` / `GOOGLE_CLOUD_LOCATION`. *(src)*
+- **`FallbackModel` only fails over on 429/5xx, and never after the first streamed chunk.** *(src)*
+- **`GOOGLE_GENAI_USE_VERTEXAI` is deprecated.** Use `GOOGLE_GENAI_USE_ENTERPRISE`. *(src)*
+- **The LiteLLM extra pins `litellm>=1.84,<1.106.3`.** The adk.dev LiteLLM page carries a supply-chain advisory for 1.82.7 and 1.82.8. *(docs)*
+
+## Deployment
+
+- **Vertex AI Agent Engine is now "Agent Runtime".** The CLI command is still `adk deploy agent_engine`, and the API resource is still `reasoningEngines`. *(docs)*
+- **`adk deploy agent_engine` has no `--a2a` flag.** `adk deploy cloud_run --a2a` does. *(ran: `--help`)*
+- **Python `agentplatform.Client(project=..., location=...).runtimes.create()` creates an empty Agent Runtime instance.** That is how `adk deploy agent_engine` starts. Its resource name, as `agentengine://projects/.../reasoningEngines/...`, works as the session or memory service URI for agents hosted on Cloud Run or GKE. *(src: `cli_deploy.py`)*
+- **Agent Runtime has no published SLA.** Cloud Run and GKE do. *(docs)*
+- **gcloud flags go after `--`** in `adk deploy cloud_run ... -- --no-allow-unauthenticated`. *(ran: `--help`)*
+
+## Tooling
+
+- **ADK 2.16.1, with all its extras, installs and imports on Python 3.14.** *(ran)*
+- **ADK can be tested offline:** subclass `BaseLlm`, yield scripted `LlmResponse`s (text or `function_call` parts), and assign the instance to `agent.model`. Tools, plugins, callbacks, state, artifacts, memory and spans all run for real. See `source/tests/fakes.py`. *(ran)*
+- **An `MCPServer` tool can take an optional `ctx: Context | None = None` parameter** to read the request's `_meta`. The parameter is left out of the tool's input schema. *(ran)*
+- **agents-cli:** `agents-cli setup --agent claude-code --workspace --skip-auth` installs the CLI (`uv tool install`) and installs the skills through `npx skills`. Without Node it copies the skills instead, and `agents-cli update` then can't update them. *(ran: `--dry-run`)*

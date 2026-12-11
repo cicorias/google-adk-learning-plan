@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/google/adk-python/refs/heads/main/src/google/adk/agents/config_schemas/AgentConfig.json
+name: coverage_explainer
+model_code:
+  name: platform_kit.models.REASONING
+description: Explains warranty coverage terms (powertrain, basic, emissions) in plain language.
+instruction: Explain warranty coverage plainly and briefly. Never promise that a claim will be approved.

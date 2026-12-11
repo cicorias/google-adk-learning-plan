@@ -1,0 +1,6 @@
+# Files that can't carry @file markers (JSON). from = first lesson; nostart = absent from that lesson's start.
+[files]
+"agents/warranty_claim/evals/core.evalset.json" = { from = 9 }
+"agents/warranty_claim/evals/test_config.json" = { from = 9 }
+"usecases/warranty-claim/evals/core.evalset.json" = { from = 11 }
+"usecases/warranty-claim/evals/test_config.json" = { from = 11 }

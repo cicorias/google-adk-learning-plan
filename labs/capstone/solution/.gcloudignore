@@ -1,0 +1,8 @@
+.venv/
+.traces/
+.adk/
+__pycache__/
+tests/
+deploy/terraform/.terraform/
+*.tfstate*
+.env

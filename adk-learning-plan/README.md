@@ -36,31 +36,32 @@ Much published ADK material, including most blog posts and the 1.x tutorials, is
 
 ## Lab environment and repo layout
 
+**The labs are runnable.** Every day below has a matching `labs/dayNN/start` (work here) and `labs/dayNN/solution`, and [`solution/`](../solution/README.md) holds the full final solution. Each lesson ships offline tests that use a scripted model, so you can check your work without credentials. Tooling is [mise](https://mise.jdx.dev) and uv only:
+
 ```bash
-# Python 3.11+ (3.12/3.13 fine)
-uv venv && source .venv/bin/activate
-uv pip install "google-adk[mcp,a2a,eval,extensions,otel,gcp]==2.16.1"
-# mcp 2.x is pulled by default. To use 1.x-era samples, pin: "mcp<2"
-gcloud auth application-default login
-export GOOGLE_GENAI_USE_ENTERPRISE=true GOOGLE_CLOUD_PROJECT=<proj> GOOGLE_CLOUD_LOCATION=us-central1
-# or, for AI Studio: export GOOGLE_API_KEY=...
+mise run setup               # Python 3.14, uv, Node, gcloud, Terraform; deps; .env; agents-cli + ADK skills (Claude Code)
+mise run test -- 3 --start   # day 3's tests fail until you finish its TODOs
+mise run services -- 3       # DMS MCP (8100), labor API (8300), later the parts A2A agent (8200)
+mise run web -- 3 --start    # adk web on your work (needs a model: GOOGLE_API_KEY or Vertex in .env)
+mise run diff -- 3           # compare with the reference
 ```
 
-The running sample grows one directory at a time:
+The code in the sections below is illustrative. The labs' code is the verified version, and each lesson's README lists its TODOs. Behaviour that surprised me while building the labs is collected in [TIPS.md](../TIPS.md).
+
+Layout of every lab tree (it grows lesson by lesson):
 
 ```
-warranty/
-├── dms_mcp/server.py            # Day 3: mock Dealer Management System, an MCP server
-├── parts_agent/agent.py         # Day 4: shared parts-lookup agent, exposed via A2A
-├── warranty_claim/              # the use case (what a tenant would ship)
-│   ├── agent.py                 # root_agent / app
-│   ├── root_agent.yaml          # Day 10: config-driven variant
-│   └── evals/                   # Day 9
-├── platform_kit/                # what the PLATFORM ships (not the tenant)
-│   ├── plugins.py               # audit, guardrail, policy (Days 6–7)
-│   ├── telemetry.py             # OTel bootstrap (Day 8)
-│   └── manifest.py              # manifest → App loader (Day 10 / capstone)
-└── manifests/warranty.yaml      # the onboarding manifest (capstone)
+agents/warranty_claim/       the use case: desk agent, tools, callbacks, evals (days 1-9)
+agents/claim_flow/           claim adjudication as a graph Workflow (day 2)
+agents/*_yaml/               config-driven variants (day 10)
+dms_mcp/                     mock Dealer Management System, an MCP server (day 3)
+labor_api/                   labor-times REST API + OpenAPI spec (day 3)
+parts_agent/                 shared parts-lookup agent over A2A (day 4)
+oem_claims/                  mock OEM claims API needing a user token (day 7)
+platform_kit/                what the PLATFORM ships: plugins, telemetry, auth, models, manifest (days 6-11)
+usecases/warranty-claim/     the onboarding bundle: manifest.yaml + ADK YAML + evals (capstone)
+services/, Dockerfile, deploy/terraform/   one image, five roles; foundation infra (capstone)
+tests/                       offline tests per lesson
 ```
 
 **Design principle for the whole plan:** keep two columns in mind every day. Column 1 is *what a use-case team writes*. Column 2 is *what the platform injects*. The "Platform implications" section of each day is about where the line between them falls.

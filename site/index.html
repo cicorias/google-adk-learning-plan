@@ -176,27 +176,26 @@ th,td{padding:6px 5px}
 </table></div>
 <hr />
 <h2 id="lab-environment-and-repo-layout">Lab environment and repo layout</h2>
-<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-bash"># Python 3.11+ (3.12/3.13 fine)
-uv venv &amp;&amp; source .venv/bin/activate
-uv pip install &quot;google-adk[mcp,a2a,eval,extensions,otel,gcp]==2.16.1&quot;
-# mcp 2.x is pulled by default. To use 1.x-era samples, pin: &quot;mcp&lt;2&quot;
-gcloud auth application-default login
-export GOOGLE_GENAI_USE_ENTERPRISE=true GOOGLE_CLOUD_PROJECT=&lt;proj&gt; GOOGLE_CLOUD_LOCATION=us-central1
-# or, for AI Studio: export GOOGLE_API_KEY=...
+<p><strong>The labs are runnable.</strong> Every day below has a matching <code>labs/dayNN/start</code> (work here) and <code>labs/dayNN/solution</code>, and <a href="../solution/README.md"><code>solution/</code></a> holds the full final solution. Each lesson ships offline tests that use a scripted model, so you can check your work without credentials. Tooling is <a href="https://mise.jdx.dev">mise</a> and uv only:</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-bash">mise run setup               # Python 3.14, uv, Node, gcloud, Terraform; deps; .env; agents-cli + ADK skills (Claude Code)
+mise run test -- 3 --start   # day 3's tests fail until you finish its TODOs
+mise run services -- 3       # DMS MCP (8100), labor API (8300), later the parts A2A agent (8200)
+mise run web -- 3 --start    # adk web on your work (needs a model: GOOGLE_API_KEY or Vertex in .env)
+mise run diff -- 3           # compare with the reference
 </code></pre></div>
-<p>The running sample grows one directory at a time:</p>
-<div class="code"><button class="cp" type="button">Copy</button><pre><code>warranty/
-├── dms_mcp/server.py            # Day 3: mock Dealer Management System, an MCP server
-├── parts_agent/agent.py         # Day 4: shared parts-lookup agent, exposed via A2A
-├── warranty_claim/              # the use case (what a tenant would ship)
-│   ├── agent.py                 # root_agent / app
-│   ├── root_agent.yaml          # Day 10: config-driven variant
-│   └── evals/                   # Day 9
-├── platform_kit/                # what the PLATFORM ships (not the tenant)
-│   ├── plugins.py               # audit, guardrail, policy (Days 6–7)
-│   ├── telemetry.py             # OTel bootstrap (Day 8)
-│   └── manifest.py              # manifest → App loader (Day 10 / capstone)
-└── manifests/warranty.yaml      # the onboarding manifest (capstone)
+<p>The code in the sections below is illustrative. The labs' code is the verified version, and each lesson's README lists its TODOs. Behaviour that surprised me while building the labs is collected in <a href="../TIPS.md">TIPS.md</a>.</p>
+<p>Layout of every lab tree (it grows lesson by lesson):</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code>agents/warranty_claim/       the use case: desk agent, tools, callbacks, evals (days 1-9)
+agents/claim_flow/           claim adjudication as a graph Workflow (day 2)
+agents/*_yaml/               config-driven variants (day 10)
+dms_mcp/                     mock Dealer Management System, an MCP server (day 3)
+labor_api/                   labor-times REST API + OpenAPI spec (day 3)
+parts_agent/                 shared parts-lookup agent over A2A (day 4)
+oem_claims/                  mock OEM claims API needing a user token (day 7)
+platform_kit/                what the PLATFORM ships: plugins, telemetry, auth, models, manifest (days 6-11)
+usecases/warranty-claim/     the onboarding bundle: manifest.yaml + ADK YAML + evals (capstone)
+services/, Dockerfile, deploy/terraform/   one image, five roles; foundation infra (capstone)
+tests/                       offline tests per lesson
 </code></pre></div>
 <p><strong>Design principle for the whole plan:</strong> keep two columns in mind every day. Column 1 is <em>what a use-case team writes</em>. Column 2 is <em>what the platform injects</em>. The &quot;Platform implications&quot; section of each day is about where the line between them falls.</p>
 <hr />

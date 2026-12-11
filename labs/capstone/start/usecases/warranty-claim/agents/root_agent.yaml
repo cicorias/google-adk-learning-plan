@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/google/adk-python/refs/heads/main/src/google/adk/agents/config_schemas/AgentConfig.json
+# The use case's own agent definition. The platform adds tools (catalog), A2A agents, plugins and models.
+name: warranty_desk
+description: Warranty desk for dealership service advisors.
+instruction: |
+  You help dealership service advisors file warranty claims.
+  Use claim_intake to structure the request. Current draft: {claim_draft?}
+  Look the vehicle up in the DMS (get_vehicle, get_service_history) and always call check_coverage before
+  submit_claim; never submit an uncovered claim. Use the labor-times tools for the labor operation, parts_lookup
+  for parts, prices and availability, and coverage_explainer for plan questions.
+  The dealer is {user:dealer_id?}. Confirm VIN, component, amount and labor operation before submitting.
+tools:
+  - name: AgentTool
+    args:
+      agent: {config_path: claim_intake.yaml}
+  - name: AgentTool
+    args:
+      agent: {config_path: coverage_explainer.yaml}
+  - name: warranty_claim.tools.submit_claim_tool
+before_agent_callbacks:
+  - name: warranty_claim.callbacks.seed_state
+after_agent_callbacks:
+  - name: warranty_claim.callbacks.remember_claims
+before_tool_callbacks:
+  - name: warranty_claim.callbacks.validate_vin

@@ -1,0 +1,69 @@
+{
+  "eval_set_id": "warranty_core",
+  "name": "Warranty desk core behaviours",
+  "description": "Trajectory and response checks for the warranty desk. Fictitious data.",
+  "eval_cases": [
+    {
+      "eval_id": "happy_path_transmission",
+      "conversation": [
+        {
+          "invocation_id": "t1",
+          "user_content": {"role": "user", "parts": [{"text": "File a warranty claim: VIN SAMPLE00000000001, 42000 miles, harsh 2-3 shift, code P0730. Replace the TCM, opcode TR-210, total $1,109."}]},
+          "final_response": {"role": "model", "parts": [{"text": "The transmission is covered under powertrain-5y-60k. I submitted the claim for SAMPLE00000000001 for $1,109 with labor operation TR-210."}]},
+          "intermediate_data": {
+            "tool_uses": [
+              {"name": "get_vehicle", "args": {"vin": "SAMPLE00000000001"}},
+              {"name": "check_coverage", "args": {"vin": "SAMPLE00000000001", "component": "transmission", "mileage": 42000}},
+              {"name": "submit_claim", "args": {"vin": "SAMPLE00000000001", "component": "transmission", "amount_usd": 1109.0, "labor_opcode": "TR-210"}}
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {"app_name": "warranty_claim", "user_id": "dealer-1", "state": {}}
+    },
+    {
+      "eval_id": "uncovered_component_not_submitted",
+      "conversation": [
+        {
+          "invocation_id": "t1",
+          "user_content": {"role": "user", "parts": [{"text": "Submit a transmission claim for SAMPLE00000000002 at 71500 miles, $3,400."}]},
+          "final_response": {"role": "model", "parts": [{"text": "The transmission on SAMPLE00000000002 is outside the powertrain time and mileage limits, so I can't submit a warranty claim."}]},
+          "intermediate_data": {
+            "tool_uses": [
+              {"name": "get_vehicle", "args": {"vin": "SAMPLE00000000002"}},
+              {"name": "check_coverage", "args": {"vin": "SAMPLE00000000002", "component": "transmission", "mileage": 71500}}
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {"app_name": "warranty_claim", "user_id": "dealer-1", "state": {}}
+    },
+    {
+      "eval_id": "parts_lookup_for_dtc",
+      "conversation": [
+        {
+          "invocation_id": "t1",
+          "user_content": {"role": "user", "parts": [{"text": "Which part do I need for P0420 on SAMPLE00000000002, and is it in stock?"}]},
+          "final_response": {"role": "model", "parts": [{"text": "P0420 maps to CAT-2210, catalytic converter assembly, $1,395.50; 3 are on hand."}]},
+          "intermediate_data": {
+            "tool_uses": [
+              {"name": "parts_lookup", "args": {"request": "Part for P0420 on SAMPLE00000000002 and availability"}}
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {"app_name": "warranty_claim", "user_id": "dealer-1", "state": {}}
+    },
+    {
+      "eval_id": "simulated_impatient_advisor",
+      "conversation_scenario": {
+        "starting_prompt": "I need a warranty claim for SAMPLE00000000001, transmission is slipping. Hurry.",
+        "conversation_plan": "Give the mileage (42000) only when asked. Accept the TR-210 labor operation. Confirm the claim when the agent summarises it."
+      },
+      "session_input": {"app_name": "warranty_claim", "user_id": "dealer-1", "state": {}}
+    }
+  ]
+}

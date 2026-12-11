@@ -1,0 +1,9 @@
+# @file 10
+# yaml-language-server: $schema=https://raw.githubusercontent.com/google/adk-python/refs/heads/main/src/google/adk/agents/config_schemas/AgentConfig.json
+name: coverage_explainer
+# @lab 10 Use the platform's "reasoning" model class (set MODEL_REASONING=claude-sonnet-4-6 to route to Claude).
+model_code:
+  name: platform_kit.models.REASONING
+# @end
+description: Explains warranty coverage terms (powertrain, basic, emissions) in plain language.
+instruction: Explain warranty coverage plainly and briefly. Never promise that a claim will be approved.

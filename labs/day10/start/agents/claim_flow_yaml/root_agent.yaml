@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/google/adk-python/refs/heads/main/src/google/adk/agents/config_schemas/AgentConfig.json
+# The day-2 claim graph, declared in YAML. Nested lists fan out; maps are route tables.
+agent_class: Workflow
+name: claim_flow_yaml
+description: Claim adjudication graph defined in YAML, reusing the Python node functions.
+edges:
+  # TODO(lab 10): Declare the chain START -> parse -> enrich -> [checks in parallel] -> join -> decide.
+  - - claim_flow.agent.decide
+    - AUTO: claim_flow.agent.approve
+      DENY: claim_flow.agent.deny
+      REVIEW: claim_flow.agent.adjuster_review
+  - - claim_flow.agent.adjuster_review
+    - claim_flow.agent.handle_review
+  - - claim_flow.agent.handle_review
+    - approved: claim_flow.agent.approve
+      rejected: claim_flow.agent.deny

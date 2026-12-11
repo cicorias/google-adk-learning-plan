@@ -1,0 +1,16 @@
+# @file 11
+# Platform catalog: maps manifest refs to deployed services. Per environment, URLs come from env vars.
+mcp:
+  dms:
+    url_env: DMS_MCP_URL          # set on Cloud Run; empty -> local stdio subprocess
+    stdio: dms_mcp/server.py
+openapi:
+  labor:
+    spec: labor_api/openapi.yaml
+    url_env: LABOR_API_URL
+    default_url: http://127.0.0.1:8300
+a2a:
+  parts-lookup:
+    url_env: PARTS_AGENT_URL
+    default_url: http://127.0.0.1:8200
+    description: Shared OEM parts catalog - maps diagnostic codes to parts, prices and availability.
