@@ -134,6 +134,8 @@ These are small facts about how Google ADK for Python (2.16.x) actually behaves.
 ## Tooling
 
 - **ADK 2.16.1, with all its extras, installs and imports on Python 3.14.** *(ran)*
+- **Every lesson also passes on ADK 2.16.0**, which is why `pyproject.toml` allows `>=2.16.0,<2.17`. 2.16.1 only changes Gemini Live model handling and mTLS/token reloads on 401 in API toolsets, and the offline tests use neither. *(ran: `mise run ci` on 2.16.0, 2026-12-11)*
+- **Package mirrors can lag PyPI by one to two weeks.** If your uv config points at a mirror (`index-url` in `~/.config/uv/uv.toml`), uv ignores the PyPI sources in `uv.lock`, re-resolves against the mirror and rewrites the lock. A hard `==` pin on a days-old release then fails with "no version of google-adk". The mirror can also return 404 on the first request for a file and serve it on retry, so re-run `mise run setup` (or `mise run setup:skills`) when that happens. Don't commit a `uv.lock` resolved against a mirror. *(ran)*
 - **ADK can be tested offline:** subclass `BaseLlm`, yield scripted `LlmResponse`s (text or `function_call` parts), and assign the instance to `agent.model`. Tools, plugins, callbacks, state, artifacts, memory and spans all run for real. See `source/tests/fakes.py`. *(ran)*
 - **An `MCPServer` tool can take an optional `ctx: Context | None = None` parameter** to read the request's `_meta`. The parameter is left out of the tool's input schema. *(ran)*
 - **agents-cli:** `agents-cli setup --agent claude-code --workspace --skip-auth` installs the CLI (`uv tool install`) and installs the skills through `npx skills`. Without Node it copies the skills instead, and `agents-cli update` then can't update them. *(ran: `--dry-run`)*

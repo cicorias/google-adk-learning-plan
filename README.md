@@ -49,7 +49,7 @@ All names, VINs, part numbers and endpoints are fictitious sample data.
 | `labs/dayNN/{start,solution}`, `labs/capstone/` | Generated from `source/` by `mise run labs:generate`. |
 | `solution/` | Generated: the full final solution, clean and runnable. |
 | `scripts/*.py` | Every mise task, as portable Python run through uv. |
-| `mise.toml`, `pyproject.toml`, `uv.lock` | Toolchain, tasks and dependencies (`google-adk==2.16.1`). |
+| `mise.toml`, `pyproject.toml`, `uv.lock` | Toolchain, tasks and dependencies (`google-adk>=2.16.0,<2.17`, locked to 2.16.1). |
 | `.mcp.json` | Registers the adk-docs MCP server for Claude Code. |
 
 ## Coding with an AI agent
