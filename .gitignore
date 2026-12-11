@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.uv/
+*.egg-info/
+.pytest_cache/
+
+# ADK local state
+.adk/
+sessions.db
+*.sqlite
+*.db
+
+# Secrets & local config — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*key*.json
+credentials*.json
+service-account*.json
+.agent_engine_config.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

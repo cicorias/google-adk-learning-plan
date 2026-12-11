@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADK zero-to-hero plan</title>
+<meta name="claude:search" content="A ten-day study plan for Google's Agent Development Kit for Python, laid out like a railway timetable with large day numbers. Each day has objectives, reading links, a hands-on lab on one running warranty-claim sample, a quiz with answers, and platform implications for multi-tenant hosting. Ends with a manifest-driven Cloud Run capstone and a gap list. Also a curriculum, syllabus or course outline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference document an architect returns to daily
+   IDEA a Swiss railway timetable: each day is a departure, the capstone the terminus
+   PICTURE the timetable board itself: huge hanging day numerals, topic, what the lab adds
+   COLOUR white / near-black, signal red for the route and markers, one grey; night #0e0e0e
+   TYPE Archivo expanded 800 for display, Archivo text, JetBrains Mono for code
+   LAYOUT title across the top with thick rule, board full width beneath; then one reading column with wide tables */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#ededed);--red:light-dark(#e4002b,#ff3355);--grey:light-dark(#6b6b6b,#9a9a9a);--rule:light-dark(#e3e3e3,#2a2a2a);--soft:light-dark(#f5f5f5,#171717);--amber:light-dark(#c98a00,#e0a82e);--green:light-dark(#178a3e,#3fbf6a);--blue:light-dark(#1f5fd1,#5b8ff0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,-apple-system,sans-serif;font-stretch:100%;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-top:10px solid var(--ink)}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(34px,5.4vw,56px);line-height:1.04;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+.lede{max-width:72ch;color:var(--ink)}
+.lede p{margin:.4em 0}
+.lede ul{margin:.3em 0;padding-left:1.2em}
+.board{list-style:none;margin:26px 0 0;padding:0;border-top:3px solid var(--ink)}
+.board li{display:grid;grid-template-columns:minmax(4.2ch,7.5rem) minmax(0,1.1fr) minmax(0,1fr);gap:0 24px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule)}
+.board li:last-child{border-bottom:3px solid var(--ink)}
+.dn{font-stretch:112%;font-weight:800;font-size:clamp(30px,4.2vw,48px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.board li:last-child .dn{color:var(--red)}
+.dt{font-weight:700;font-size:18px;line-height:1.25}
+.dl{color:var(--grey);font-size:15.5px;line-height:1.35}
+nav.toc{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.toc .row{display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);max-width:1240px;margin:0 auto;scrollbar-width:thin}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:14.5px;padding:8px 0;border-bottom:2px solid transparent}
+.toc a:hover,.toc a:focus-visible{border-color:var(--red);outline:none}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+main{max-width:880px;margin:0 auto}
+main h2{font-stretch:112%;font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.08;letter-spacing:-.02em;margin:2.4em 0 .5em;padding-top:14px;border-top:6px solid var(--ink);text-wrap:balance}
+main h2:first-child{margin-top:0}
+main h3{font-size:20px;line-height:1.25;margin:1.8em 0 .4em}
+main p,main li{max-width:72ch}
+main ul,main ol{padding-left:1.3em}
+main li{margin:.25em 0}
+main li>ul,main li>ol{margin:.2em 0}
+strong{font-weight:700}
+a{color:var(--blue);text-underline-offset:2px}
+code{font:0.88em/1.4 "JetBrains Mono",ui-monospace,monospace;background:var(--soft);padding:.08em .32em;border-radius:3px;overflow-wrap:anywhere}
+.code{position:relative;margin:1em 0}
+pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--red);padding:14px 16px;margin:0;line-height:1.5}
+pre code{background:none;padding:0;font-size:13.5px;overflow-wrap:normal;white-space:pre}
+.cp{position:absolute;top:6px;right:6px;font:600 13px Archivo,sans-serif;min-height:32px;padding:4px 12px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:3px;cursor:pointer}
+.cp:hover,.cp:focus-visible{border-color:var(--red);outline:none}
+.scroll{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.45}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 10px 6px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:8px 10px;vertical-align:top}
+td:first-child{font-weight:600}
+main>.scroll table{min-width:640px}
+details{margin:1.2em 0;border:1px solid var(--rule);border-radius:4px;padding:0 14px}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}
+details[open]{padding-bottom:10px}
+main>hr{display:none}
+.mk{display:inline-block;width:.62em;height:.62em;border-radius:50%;vertical-align:.06em;margin:0 .18em}
+.mk.pv{background:var(--amber)}
+.mk.dp{background:var(--red)}
+.mk.nw{background:var(--blue)}
+.mk.ok{background:var(--green)}
+.mk.wn{background:transparent;border:2px solid var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--grey);margin-top:14px}
+footer{border-top:3px solid var(--ink);color:var(--grey);font-size:14px}
+@media(max-width:600px){
+.board li{grid-template-columns:3.6rem minmax(0,1fr);gap:2px 12px}
+.dn{grid-row:span 2;font-size:30px}
+.dl{grid-column:2}
+table{font-size:13px}
+th,td{padding:6px 5px}
+}
+@media(prefers-reduced-motion:no-preference){.toc a{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>ADK zero-to-hero: a 10-day plan for platform architects</h1>
+<div class="lede"><p><strong>Audience:</strong> cloud and agent architects designing a multi-tenant agent hosting platform on GCP.
+<strong>Running sample:</strong> automotive warranty claim creation.
+<strong>Time:</strong> 10 working days of 2–3 hrs each, plus a 2-day capstone that can be squeezed into 1.</p>
+<p><strong>Verified against:</strong> <code>google-adk</code> <strong>2.16.1</strong> (PyPI, released 2026-12-09), installed and read at source level; https://adk.dev; https://github.com/google/adk-python (CHANGELOG.md on <code>main</code>); Google Cloud docs. Checked on <strong>2026-12-10</strong>. Code marked <span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> was executed against 2.16.1 (tool and function paths, without a live LLM call). Everything else was checked against source signatures.</p>
+<p>Status markers used in this plan:</p>
+<ul>
+<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> <strong>Preview / experimental</strong></li>
+<li><span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> <strong>Deprecated</strong></li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <strong>Changed recently</strong></li>
+</ul>
+</div>
+<ol class="board" aria-label="Schedule"><li><span class="dn">1</span><span class="dt">LlmAgent and multi-agent trees</span><span class="dl">Intake tree, App, agent modes</span></li><li><span class="dn">2</span><span class="dt">Workflows</span><span class="dl">Claim triage as a graph Workflow</span></li><li><span class="dn">3</span><span class="dt">Tools</span><span class="dl">Mock DMS over MCP, OpenAPI, confirmation</span></li><li><span class="dn">4</span><span class="dt">A2A</span><span class="dl">Shared parts-lookup agent, exposed and consumed</span></li><li><span class="dn">5</span><span class="dt">Sessions, state, memory, artifacts</span><span class="dl">Durable claims, RO uploads, recall</span></li><li><span class="dn">6</span><span class="dt">Callbacks and plugins</span><span class="dl">Platform audit and policy plugins</span></li><li><span class="dn">7</span><span class="dt">Auth</span><span class="dl">Dealer-delegated OAuth, Entra, agent identity</span></li><li><span class="dn">8</span><span class="dt">OpenTelemetry</span><span class="dl">One trace across MCP and A2A hops</span></li><li><span class="dn">9</span><span class="dt">Evaluation and safety</span><span class="dl">Eval gate, Model Armor, sandboxes</span></li><li><span class="dn">10</span><span class="dt">Config, model routing, deploy targets</span><span class="dl">YAML agents, Claude, runtime choice</span></li><li><span class="dn">11–12</span><span class="dt">Capstone</span><span class="dl">Manifest → Cloud Run, traced, audited, gated</span></li></ol>
+</div></header>
+<nav class="toc" aria-label="Sections"><div class="row"><a href="#0-read-this-first-what-changed-recently">What changed</a><a href="#lab-environment-and-repo-layout">Setup</a><a href="#day-1-llmagent-and-multi-agent-trees">Day 1</a><a href="#day-2-workflows-graph-workflow-plus-legacy-workflow-agents">Day 2</a><a href="#day-3-tools-function-openapi-mcp-agent-as-tool">Day 3</a><a href="#day-4-a2a-exposing-and-consuming-agents">Day 4</a><a href="#day-5-sessions-state-memory-and-artifacts">Day 5</a><a href="#day-6-callbacks-and-plugins-guardrails-audit-runtime-knobs">Day 6</a><a href="#day-7-auth-oauth-delegated-identity-service-accounts-entra-federation">Day 7</a><a href="#day-8-opentelemetry-reconstructing-what-an-agent-did">Day 8</a><a href="#day-9-evaluation-safety-and-code-execution-sandboxing">Day 9</a><a href="#day-10-config-driven-agents-model-routing-and-deployment-targets">Day 10</a><a href="#capstone-days-1112-manifest-driven-deploy-to-cloud-run">Capstone</a><a href="#gap-list-platform-concerns-adk-doesnt-solve-natively">Gap list</a><a href="#things-i-couldnt-fully-verify-check-before-relying-on-them">Unverified</a></div></nav>
+<div class="band"><main>
+<h2 id="0-read-this-first-what-changed-recently">0. Read this first: what changed recently</h2>
+<p>Much published ADK material, including most blog posts and the 1.x tutorials, is now out of date. Know these changes before Day 1:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Since</th>
+<th>Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ADK 2.0</strong>: agents run as nodes in a graph engine. <code>BaseAgent</code> subclasses <code>BaseNode</code>. Events gain <code>node_info</code>/<code>output</code>.</td>
+<td>2.0.0 (2026-05-19)</td>
+<td>Every &quot;how ADK runs&quot; mental model from 1.x needs updating. https://adk.dev/2.0/adk-python/</td>
+</tr>
+<tr>
+<td><span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> <code>SequentialAgent</code> / <code>ParallelAgent</code> / <code>LoopAgent</code> are <strong>deprecated</strong> in favour of <strong><code>google.adk.Workflow</code></strong> (graph workflows, GA).</td>
+<td>Workflow GA in 2.0; deprecation flagged in README in 2.13.0</td>
+<td>Learn <code>Workflow</code> first. Learn the old agents only to read existing code. Caveat: a <code>Workflow</code> <strong>cannot yet be an <code>LlmAgent</code> sub-agent</strong>.</td>
+</tr>
+<tr>
+<td><code>Context</code> unifies <code>CallbackContext</code> and <code>ToolContext</code>; both names are now aliases of <code>google.adk.agents.Context</code>.</td>
+<td>2.x</td>
+<td>A single context type in tools, callbacks and nodes.</td>
+</tr>
+<tr>
+<td><span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> <code>Runner(plugins=…)</code> is deprecated → use <code>App(plugins=…)</code> + <code>Runner(app=…)</code>. <code>App</code> graduated from experimental.</td>
+<td>2.14.0</td>
+<td><code>App</code> is the unit your platform wraps.</td>
+</tr>
+<tr>
+<td><span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> <code>LlmAgent.global_instruction</code> is deprecated → <code>GlobalInstructionPlugin</code>.</td>
+<td>2.x</td>
+<td>Platform-wide instructions belong in plugins.</td>
+</tr>
+<tr>
+<td><strong>A2A graduated to stable.</strong> a2a-sdk <code>&gt;=0.3.4,&lt;2</code> (1.x speaks protocol 1.0). <code>adk generate_agent_card</code> added.</td>
+<td>2.14.0</td>
+<td>A2A is now safe as a platform primitive. <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> 2.16.0 bounds the in-memory task store (1 h, 10k tasks, user-scoped).</td>
+</tr>
+<tr>
+<td>Evaluation and user simulation graduated from experimental. <code>--num_runs</code>, <code>--parallelism</code>, pass@k added.</td>
+<td>2.14.0 / 2.15.0</td>
+<td>Eval gates are production-viable.</td>
+</tr>
+<tr>
+<td>Telemetry <strong>schema v2</strong> is the default: <code>invoke_workflow</code>/<code>invoke_node</code> spans, no <code>call_llm</code> span, OTel GenAI semconv 1.44. The v1 schema is supported until at least 2027-03-31.</td>
+<td>2.13.0+</td>
+<td>Write dashboards against v2 names.</td>
+</tr>
+<tr>
+<td><strong>MCP is a separate extra</strong> (<code>google-adk[mcp]</code>) and the pin admits <strong>mcp 2.x</strong>, where <code>FastMCP</code> became <code>mcp.server.mcpserver.MCPServer</code>. <code>MCPToolset</code> → <code>McpToolset</code> (the old name is deprecated).</td>
+<td>2.x</td>
+<td>Pin <code>mcp</code> deliberately.</td>
+</tr>
+<tr>
+<td><strong>Vertex AI Agent Engine → &quot;Agent Runtime&quot;</strong>, inside <strong>Gemini Enterprise Agent Platform</strong>. The CLI is still <code>adk deploy agent_engine</code>; the API resource is still <code>reasoningEngines</code>. <code>GOOGLE_GENAI_USE_VERTEXAI</code> → <code>GOOGLE_GENAI_USE_ENTERPRISE</code>.</td>
+<td>2.3.0 / 2.12.0</td>
+<td>Docs moved to <code>docs.cloud.google.com/gemini-enterprise-agent-platform/…</code></td>
+</tr>
+<tr>
+<td><strong>Agent Starter Pack archived</strong> (2026-11-15) → replaced by <strong><code>google/agents-cli</code></strong>.</td>
+<td>Nov 2026</td>
+<td>Use agents-cli for scaffolding and CI/CD templates.</td>
+</tr>
+<tr>
+<td>Native Claude support: any <code>claude-*</code> model string resolves to the <code>Claude</code> class (Claude on Vertex).</td>
+<td>2.9.0</td>
+<td>No LiteLLM needed for Claude on Vertex.</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="lab-environment-and-repo-layout">Lab environment and repo layout</h2>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-bash"># Python 3.11+ (3.12/3.13 fine)
+uv venv &amp;&amp; source .venv/bin/activate
+uv pip install &quot;google-adk[mcp,a2a,eval,extensions,otel,gcp]==2.16.1&quot;
+# mcp 2.x is pulled by default. To use 1.x-era samples, pin: &quot;mcp&lt;2&quot;
+gcloud auth application-default login
+export GOOGLE_GENAI_USE_ENTERPRISE=true GOOGLE_CLOUD_PROJECT=&lt;proj&gt; GOOGLE_CLOUD_LOCATION=us-central1
+# or, for AI Studio: export GOOGLE_API_KEY=...
+</code></pre></div>
+<p>The running sample grows one directory at a time:</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code>warranty/
+├── dms_mcp/server.py            # Day 3: mock Dealer Management System, an MCP server
+├── parts_agent/agent.py         # Day 4: shared parts-lookup agent, exposed via A2A
+├── warranty_claim/              # the use case (what a tenant would ship)
+│   ├── agent.py                 # root_agent / app
+│   ├── root_agent.yaml          # Day 10: config-driven variant
+│   └── evals/                   # Day 9
+├── platform_kit/                # what the PLATFORM ships (not the tenant)
+│   ├── plugins.py               # audit, guardrail, policy (Days 6–7)
+│   ├── telemetry.py             # OTel bootstrap (Day 8)
+│   └── manifest.py              # manifest → App loader (Day 10 / capstone)
+└── manifests/warranty.yaml      # the onboarding manifest (capstone)
+</code></pre></div>
+<p><strong>Design principle for the whole plan:</strong> keep two columns in mind every day. Column 1 is <em>what a use-case team writes</em>. Column 2 is <em>what the platform injects</em>. The &quot;Platform implications&quot; section of each day is about where the line between them falls.</p>
+<hr />
+<h2 id="day-1-llmagent-and-multi-agent-trees">Day 1: LlmAgent and multi-agent trees</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Understand the 2.x runtime: <code>Runner</code> → <code>App</code> → root node → events → <code>SessionService</code>.</li>
+<li>Build an <code>LlmAgent</code> with instructions, state templating, <code>output_key</code> and <code>output_schema</code>.</li>
+<li>Understand delegation: <code>transfer_to_agent</code> (LLM-driven handoff) versus <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <code>mode='task'|'single_turn'</code> sub-agents exposed as tools.</li>
+</ul>
+<p><strong>Read</strong></p>
+<ul>
+<li>https://adk.dev/get-started/ (quickstart)</li>
+<li>https://adk.dev/agents/llm-agents/</li>
+<li>https://adk.dev/agents/multi-agents/</li>
+<li>https://adk.dev/workflows/collaboration/: <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> agent <code>mode</code> (<code>chat</code> / <code>task</code> / <code>single_turn</code>), <code>finish_task</code></li>
+<li>https://adk.dev/apps/: the <code>App</code> container</li>
+<li>https://adk.dev/2.0/adk-python/: the 2.0 breaking changes. Read it now, even though it is short.</li>
+</ul>
+<p><strong>Key facts (verified)</strong></p>
+<ul>
+<li>Imports: <code>from google.adk import Agent, Context, Event, Runner, Workflow</code>. Note that <code>from google.adk import START</code> raises ImportError; use the string <code>&quot;START&quot;</code> or <code>google.adk.workflow.START</code>.</li>
+<li><code>model</code> is inherited from the parent if unset. The library default is <code>gemini-3.5-flash</code>.</li>
+<li><code>static_instruction</code> is a cache-friendly prefix. <code>instruction</code> supports <code>{state_key}</code> templating.</li>
+<li><code>output_schema</code> now works together with tools. <code>include_contents='none'</code> gives a stateless agent.</li>
+<li>Transfer targets are sub-agents, plus the parent and peers unless <code>disallow_transfer_to_parent/peers</code> is set.</li>
+<li><code>task</code> sub-agents must be leaves. Don't set <code>mode</code> on the root agent. <code>task</code> mode is disabled inside graph workflows (v2.0.0).</li>
+</ul>
+<p><strong>Lab 1: claim intake agent tree</strong></p>
+<p>Create <code>warranty_claim/agent.py</code>:</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">from google.adk import Agent
+from google.adk.apps import App
+
+MODEL = &quot;gemini-3.5-flash&quot;
+
+coverage_explainer = Agent(
+    name=&quot;coverage_explainer&quot;, model=MODEL,
+    description=&quot;Explains warranty coverage terms (powertrain, bumper-to-bumper, emissions).&quot;,
+    instruction=&quot;Explain coverage plainly. Never promise approval.&quot;,
+)
+
+claim_intake = Agent(
+    name=&quot;claim_intake&quot;, model=MODEL, mode=&quot;single_turn&quot;,
+    description=&quot;Extracts VIN, mileage, symptom, and DTC codes from a customer/dealer message.&quot;,
+    instruction=&quot;Extract fields. If a field is missing, set it to null.&quot;,
+    output_schema=ClaimDraft,            # pydantic model: vin, mileage, symptom, dtc_codes[]
+    output_key=&quot;claim_draft&quot;,
+)
+
+root_agent = Agent(
+    name=&quot;warranty_desk&quot;, model=MODEL,
+    instruction=(&quot;You help dealers file warranty claims. Use claim_intake to structure the claim, &quot;
+                 &quot;hand off to coverage_explainer for policy questions. Current draft: {claim_draft?}&quot;),
+    sub_agents=[claim_intake, coverage_explainer],
+)
+app = App(name=&quot;warranty_claim&quot;, root_agent=root_agent)
+</code></pre></div>
+<p>Then:</p>
+<ol>
+<li>Run <code>adk web warranty/</code>. In the Events tab, watch for <code>transfer_to_agent</code> versus the <code>claim_intake</code> delegation tool call.</li>
+<li>Run <code>adk run warranty/warranty_claim</code> for a CLI session.</li>
+<li>Switch <code>claim_intake</code> to <code>mode=&quot;chat&quot;</code> and watch the behaviour change.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>What does <code>output_key</code> do, and which <code>Context</code> mechanism actually persists it?</li>
+<li>Name the three agent <code>mode</code>s in 2.x and how each is reached from a parent.</li>
+<li>When does <code>transfer_to_agent</code> let an agent hand control to a <em>peer</em>?</li>
+<li>Why should the root agent expose an <code>App</code>, not just <code>root_agent</code>?</li>
+<li>What does <code>{claim_draft?}</code> mean in an instruction, versus <code>{claim_draft}</code>?</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li><strong>Platform owns:</strong> the <code>App</code> wrapper (plugins, compaction, caching, resumability), the default model policy, <code>RunConfig</code> limits (<code>max_llm_calls</code>, which defaults from <code>ADK_MAX_LLM_CALLS</code>), and session services.</li>
+<li><strong>Use case owns:</strong> the agent tree, instructions, schemas.</li>
+<li>Make the manifest describe <em>agents and tools</em>. The platform constructs the <code>App</code> around them; tenants should never construct <code>Runner</code>s.</li>
+<li>Agent names must be valid Python identifiers and unique within a tree. Namespace them per tenant in telemetry (<code>gen_ai.agent.name</code> is not tenant-scoped).</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li>It saves the agent's final text (or structured output) into <code>state[output_key]</code>. Persistence happens through <code>EventActions.state_delta</code>, which the SessionService applies on <code>append_event</code>.</li>
+<li><code>chat</code>: reached via <code>transfer_to_agent</code>, and takes over the conversation. <code>task</code>: exposed as a tool, and returns via <code>finish_task</code>. <code>single_turn</code>: exposed as a tool, returns automatically, and can run in parallel.</li>
+<li>When <code>disallow_transfer_to_peers</code> is False on the transferring agent (and the target is a <code>chat</code>-mode sibling).</li>
+<li><code>App</code> carries plugins, events compaction, context cache and resumability config. <code>Runner(plugins=)</code> is deprecated.</li>
+<li><code>?</code> makes it optional: a missing key renders as empty instead of raising.</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-2-workflows-graph-workflow-plus-legacy-workflow-agents">Day 2: Workflows (graph <code>Workflow</code> plus legacy workflow agents)</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Build deterministic orchestration with <code>Workflow</code> graphs: edges, routes, function nodes, agents as nodes, joins, retries and timeouts.</li>
+<li>Know the legacy <code>SequentialAgent</code> / <code>ParallelAgent</code> / <code>LoopAgent</code> well enough to migrate them.</li>
+<li>Write a custom node, or a custom agent, and know when to.</li>
+</ul>
+<p><strong>Read</strong></p>
+<ul>
+<li>https://adk.dev/graphs/ (overview), plus <code>graphs/routes/</code>, <code>graphs/data-handling/</code>, <code>graphs/human-input/</code>, <code>graphs/retry/</code></li>
+<li>https://adk.dev/graphs/dynamic/: <code>@node</code> with <code>ctx.run_node(...)</code> for code-driven loops</li>
+<li>https://adk.dev/agents/workflow-agents/: <span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> now labelled &quot;Deprecated: use graph-based workflows&quot;</li>
+<li>https://adk.dev/agents/custom-agents/: carries a &quot;superseded since ADK 2.0&quot; banner</li>
+<li>https://github.com/google/adk-python/blob/main/CHANGELOG.md: <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> 2.16.0 <strong>breaking change</strong>: <code>Workflow.retry_config</code> is frozen, and a child's policy <em>replaces</em> the parent's</li>
+</ul>
+<p><strong>Key facts</strong></p>
+<ul>
+<li><code>from google.adk.workflow import START, node, Node, FunctionNode, JoinNode, BaseNode, Edge, DEFAULT_ROUTE, RetryConfig, NodeTimeoutError</code>.</li>
+<li>Nodes can be agents, plain functions, tools or nested Workflows.</li>
+<li>A node's return value becomes the next node's <code>node_input</code>.</li>
+<li>A node routes by returning <code>Event(route=&quot;X&quot;, output=...)</code>. An edge <code>(router, {&quot;X&quot;: a, &quot;Y&quot;: b})</code> dispatches on the route.</li>
+<li>Agents used as workflow nodes default to <code>single_turn</code>.</li>
+<li><code>BaseNode</code> supports <code>retry_config</code>, <code>timeout</code>, <code>input_schema</code>, <code>output_schema</code>, <code>state_schema</code>, <code>rerun_on_resume</code>.</li>
+<li>Legacy: <code>LoopAgent(max_iterations=…)</code> ends on <code>actions.escalate</code> (the <code>exit_loop</code> tool). These classes emit <code>DeprecationWarning</code>, but remain the only way to nest a pipeline <em>under an LlmAgent</em>.</li>
+</ul>
+<p><strong>Lab 2: claim pipeline as a graph</strong> <span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> (the routing pattern below ran on 2.16.1)</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">from google.adk import Workflow, Event, Context
+
+def intake(node_input: str, ctx: Context):
+    ctx.state[&quot;claim_text&quot;] = node_input
+    return {&quot;vin&quot;: &quot;SAMPLE00000000001&quot;, &quot;mileage&quot;: 42000, &quot;component&quot;: &quot;transmission&quot;}  # Day 3: real lookup
+
+def triage(node_input: dict):
+    return Event(route=&quot;AUTO&quot; if node_input[&quot;mileage&quot;] &lt; 60000 else &quot;REVIEW&quot;, output=node_input)
+
+def auto_approve(node_input: dict, ctx: Context):
+    return f&quot;auto-approved {node_input['vin']} (claim: {ctx.state.get('claim_text')})&quot;
+
+def human_review(node_input: dict):
+    return f&quot;queued for review {node_input['vin']}&quot;
+
+claim_flow = Workflow(name=&quot;claim_flow&quot;, edges=[
+    (&quot;START&quot;, intake, triage),
+    (triage, {&quot;AUTO&quot;: auto_approve, &quot;REVIEW&quot;: human_review}),
+])
+</code></pre></div>
+<p>Extensions:</p>
+<ol>
+<li>Replace <code>intake</code> with the Day 1 <code>claim_intake</code> agent as a node.</li>
+<li>Add a fan-out with <code>JoinNode</code>: eligibility check ∥ fraud-signal check → join.</li>
+<li>Add <code>RetryConfig</code> on a flaky node, and a <code>timeout</code>.</li>
+<li>Use <code>graphs/human-input</code> to pause <code>human_review</code> for an adjuster's decision (needs <code>ResumabilityConfig(is_resumable=True)</code> on <code>App</code>).</li>
+<li>Rewrite the same flow as <code>SequentialAgent</code> + <code>ParallelAgent</code> and compare the traces in <code>adk web</code>. Then delete it.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>How does data flow between workflow nodes, and how do you route conditionally?</li>
+<li>Why can't you put <code>claim_flow</code> in an <code>LlmAgent</code>'s <code>sub_agents</code> today, and what are the workarounds?</li>
+<li>What changed about <code>retry_config</code> inheritance in 2.16.0?</li>
+<li>When would you still write a custom <code>BaseNode</code>/<code>BaseAgent</code> instead of a function node?</li>
+<li>What does <code>rerun_on_resume</code> control, and why does it matter for human-in-the-loop?</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li><code>Workflow</code> is the natural target for manifest-declared <strong>flows</strong>. The YAML loader can already build Workflows (<code>agent_class: Workflow</code>, plus <code>edges</code> in chain, routing-map or explicit form, since 2.9.0). Your manifest can either compile to ADK YAML or construct graphs directly.</li>
+<li>Deterministic edges are auditable and eval-able. Prefer them for regulated steps (coverage decision, payout) and keep the LLM to extraction and explanation.</li>
+<li>Resumable workflows need a durable <code>SessionService</code> and resumability enabled. That is a platform service-level commitment: paused claims may wait days.</li>
+<li>2.0 warns that broad <code>except BaseException</code> in node code breaks retries and HITL pauses. Lint tenant code for it.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li>The return value of a node becomes the next node's <code>node_input</code> (state is also shared via <code>ctx.state</code>). Routing works by returning <code>Event(route=...)</code> with a dict edge mapping route → node.</li>
+<li>The deprecation notice says &quot;Workflow cannot yet be used as an LlmAgent sub-agent&quot;. Workarounds: make the Workflow the root and call agents as nodes, wrap the logic in a legacy Sequential agent, or expose the workflow behind A2A/AgentTool.</li>
+<li><code>retry_config</code> became frozen, and a child node's own policy replaces (rather than merges with) the parent's.</li>
+<li>For custom streaming, complex internal state machines, or integrating external runtimes. Note the docs' warning that legacy <code>_run_async_impl</code> overrides may interact poorly with the graph engine; prefer <code>BaseNode._run_impl</code>.</li>
+<li>Whether a node re-executes when an invocation resumes after a pause. It's needed so the node can observe the human input that resolved the pause.</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-3-tools-function-openapi-mcp-agent-as-tool">Day 3: Tools (function, OpenAPI, MCP, agent-as-tool)</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Function tools with <code>Context</code> injection, long-running tools and tool confirmation (HITL).</li>
+<li>Generate tools from an OpenAPI spec, with auth.</li>
+<li>Consume an MCP server over stdio and Streamable HTTP; expose an agent <em>as</em> an MCP server.</li>
+<li><code>AgentTool</code> versus <code>sub_agents</code>.</li>
+</ul>
+<p><strong>Read</strong></p>
+<ul>
+<li>https://adk.dev/tools-custom/ and https://adk.dev/tools-custom/function-tools/</li>
+<li>https://adk.dev/tools-custom/confirmation/</li>
+<li>https://adk.dev/tools-custom/openapi-tools/</li>
+<li>https://adk.dev/tools-custom/mcp-tools/ and https://adk.dev/mcp/</li>
+<li>https://adk.dev/tools-custom/mcp-tools/agent-as-server/ (<code>to_mcp_server</code>, 2.5.0+)</li>
+<li>Samples: https://github.com/google/adk-python/tree/main/contributing/samples (<code>mcp/</code>, <code>hitl/</code>)</li>
+</ul>
+<p><strong>Key facts</strong></p>
+<ul>
+<li><code>Context</code> is injected into any parameter typed <code>Context</code>/<code>ToolContext</code>/<code>CallbackContext</code> (or named <code>tool_context</code>), and is hidden from the schema.</li>
+<li><code>FunctionTool(func, require_confirmation=True | callable)</code> emits an <code>adk_request_confirmation</code> call. The client replies <code>{&quot;confirmed&quot;: bool, &quot;payload&quot;: …}</code>.</li>
+<li><code>OpenAPIToolset(spec_str=…, spec_str_type=&quot;yaml&quot;, auth_scheme=…, auth_credential=…, tool_filter=…, header_provider=…)</code>. operationId <code>getPart</code> becomes the tool <code>get_part</code>.</li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> SSRF protection (2.13.0): <strong>private, localhost and metadata addresses are refused by default</strong>. Set <code>allow_private_network_access=True</code> for local labs.</li>
+<li><code>McpToolset(connection_params=StdioConnectionParams | SseConnectionParams | StreamableHTTPConnectionParams, tool_filter, tool_name_prefix, header_provider, auth_scheme, require_confirmation, use_mcp_resources, …)</code>.</li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> MCP span context is injected into the MCP <code>_meta</code> field, not into HTTP headers.</li>
+<li><code>AgentTool(agent, skip_summarization=False)</code>: the child runs as a function call and control returns to the parent. <code>sub_agents</code> transfers control instead.</li>
+</ul>
+<p><strong>Lab 3: mock DMS over MCP</strong> <span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> (both snippets ran on 2.16.1 with mcp 2.3.0)</p>
+<p><code>dms_mcp/server.py</code>:</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">from mcp.server.mcpserver import MCPServer      # mcp&gt;=2.  On mcp 1.x: from mcp.server.fastmcp import FastMCP
+mcp = MCPServer(&quot;dms&quot;)
+
+@mcp.tool()
+def get_vehicle(vin: str) -&gt; dict:
+    &quot;&quot;&quot;Look up a vehicle in the dealer management system by VIN.&quot;&quot;&quot;
+    return {&quot;vin&quot;: vin, &quot;model&quot;: &quot;Sedan X&quot;, &quot;year&quot;: 2023, &quot;in_service&quot;: &quot;2023-04-02&quot;, &quot;mileage&quot;: 42000}
+
+@mcp.tool()
+def get_service_history(vin: str) -&gt; list[dict]:
+    &quot;&quot;&quot;Return repair orders for a VIN.&quot;&quot;&quot;
+    return [{&quot;ro&quot;: &quot;RO-1009&quot;, &quot;date&quot;: &quot;2026-10-01&quot;, &quot;complaint&quot;: &quot;harsh 2-3 shift&quot;, &quot;dtc&quot;: [&quot;P0730&quot;]}]
+
+@mcp.tool()
+def check_coverage(vin: str, component: str, mileage: int) -&gt; dict:
+    &quot;&quot;&quot;Check whether a component is covered for the given mileage.&quot;&quot;&quot;
+    return {&quot;covered&quot;: component == &quot;transmission&quot; and mileage &lt; 60000, &quot;plan&quot;: &quot;powertrain-5y-60k&quot;}
+
+if __name__ == &quot;__main__&quot;:
+    import sys; mcp.run(transport=sys.argv[1] if len(sys.argv) &gt; 1 else &quot;stdio&quot;)
+</code></pre></div>
+<p>In <code>warranty_claim/agent.py</code>, add:</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">import sys
+from mcp import StdioServerParameters
+from google.adk.tools import FunctionTool, AgentTool
+from google.adk.tools.mcp_tool import McpToolset, StdioConnectionParams, StreamableHTTPConnectionParams
+
+dms = McpToolset(
+    connection_params=StdioConnectionParams(
+        server_params=StdioServerParameters(command=sys.executable, args=[&quot;dms_mcp/server.py&quot;]), timeout=10),
+    tool_filter=[&quot;get_vehicle&quot;, &quot;get_service_history&quot;, &quot;check_coverage&quot;],
+)
+# Later (shared deployment): python dms_mcp/server.py streamable-http  -&gt;  http://127.0.0.1:8000/mcp
+# dms = McpToolset(connection_params=StreamableHTTPConnectionParams(url=&quot;.../mcp&quot;),
+#                  header_provider=lambda ctx: {&quot;X-Tenant&quot;: ctx.state.get(&quot;app:tenant&quot;, &quot;&quot;)})
+
+def submit_claim(vin: str, component: str, amount_usd: float, ctx: Context) -&gt; dict:
+    &quot;&quot;&quot;Submit a warranty claim to the OEM.&quot;&quot;&quot;
+    ctx.state[&quot;last_claim_id&quot;] = &quot;WC-0001&quot;
+    return {&quot;claim_id&quot;: &quot;WC-0001&quot;, &quot;status&quot;: &quot;SUBMITTED&quot;}
+
+submit = FunctionTool(submit_claim, require_confirmation=lambda vin, component, amount_usd, **_: amount_usd &gt; 1000)
+root_agent.tools = [dms, submit, AgentTool(agent=coverage_explainer)]  # set these in the constructor in real code
+</code></pre></div>
+<p>Also:</p>
+<ol>
+<li>Write an OpenAPI 3 spec for a &quot;labor-times&quot; REST API (<code>GET /labor/{opcode}</code>) and load it with <code>OpenAPIToolset</code>. Watch it fail on localhost until you set <code>allow_private_network_access=True</code>. That failure is intended behaviour, and you just met your first platform safeguard.</li>
+<li>Expose <code>warranty_desk</code> itself via <code>to_mcp_server(root_agent)</code> and connect from any MCP client.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>How does ADK decide which tool parameter receives the <code>Context</code>?</li>
+<li>What is the wire-level protocol of tool confirmation, and what does the client send back?</li>
+<li>Why does <code>OpenAPIToolset</code> refuse <code>http://localhost:8080</code> by default, and which other hosts are blocked?</li>
+<li><code>AgentTool</code> versus <code>sub_agents</code>: which keeps control in the parent, and what does <code>skip_summarization</code> do?</li>
+<li>With mcp 2.x installed, what breaks in 1.x-era MCP server samples?</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li>The manifest declares <strong>tools by reference</strong>: MCP endpoint plus filter, OpenAPI spec URI plus auth binding, or a named function from a platform-approved package. The platform instantiates the toolsets and, crucially, owns <code>header_provider</code> (tenant, correlation and identity headers) and <code>tool_filter</code> (an allowlist per tenant).</li>
+<li><strong>Shared MCP servers should use Streamable HTTP</strong> behind your gateway. stdio is per-process and doesn't fit multi-tenancy.</li>
+<li>Consider <code>google.adk.integrations.agent_registry.AgentRegistry</code> (Cloud API/Agent Registry: <code>get_mcp_toolset</code>, <code>get_remote_a2a_agent</code>) as the discovery backend for shared tools. <span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> <code>tools/api_registry.py</code> is deprecated in its favour.</li>
+<li>Turn <code>require_confirmation</code> into a <em>policy</em> the platform can force on (for example, any tool tagged <code>side_effect: write</code> with amount &gt; threshold), not something each tenant remembers.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li>By type annotation (<code>Context</code>, <code>ToolContext</code> or <code>CallbackContext</code>), falling back to the parameter name <code>tool_context</code>. The parameter is excluded from the declared schema.</li>
+<li>ADK emits a function call <code>adk_request_confirmation</code> carrying the hint and payload. The client sends a <code>FunctionResponse</code> with <code>{&quot;confirmed&quot;: true|false, &quot;payload&quot;: ...}</code>.</li>
+<li>SSRF protection added in 2.13.0. It also blocks private and link-local IPs (including cloud metadata), <code>metadata.goog</code> and <code>*.internal</code>/<code>*.local</code>. Override with <code>allow_private_network_access=True</code>.</li>
+<li><code>AgentTool</code> keeps control in the parent. <code>skip_summarization=True</code> returns the child's output verbatim without a second LLM pass.</li>
+<li><code>from mcp.server.fastmcp import FastMCP</code> fails. FastMCP was renamed <code>MCPServer</code> in <code>mcp.server.mcpserver</code>. The fix is to change the import or pin <code>mcp&lt;2</code>.</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-4-a2a-exposing-and-consuming-agents">Day 4: A2A (exposing and consuming agents)</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Expose an ADK agent as an A2A server with a generated agent card.</li>
+<li>Consume it with <code>RemoteA2aAgent</code> as a sub-agent or via <code>AgentTool</code>.</li>
+<li>Understand the protocol version, auth, task store and trace-propagation gaps.</li>
+</ul>
+<p><strong>Read</strong></p>
+<ul>
+<li>https://adk.dev/a2a/ and https://adk.dev/a2a/intro/</li>
+<li>https://adk.dev/a2a/quickstart-exposing/ and https://adk.dev/a2a/quickstart-consuming/</li>
+<li>Samples: <code>contributing/samples/a2a/</code> (<code>a2a_basic</code>, <code>a2a_auth</code>, <code>a2a_human_in_loop</code>, <code>a2a_state_forwarding</code>)</li>
+<li>A2A protocol: https://a2a-protocol.org</li>
+</ul>
+<p><strong>Key facts</strong></p>
+<ul>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <strong>Stable since 2.14.0</strong>. a2a-sdk <code>&gt;=0.3.4,&lt;2</code>; with 1.x the generated card advertises <strong>protocol 1.0</strong> at <code>/.well-known/agent-card.json</code>. The docs' sample card still shows 0.2.6, which is out of date.</li>
+<li>Expose: <code>from google.adk.a2a.utils.agent_to_a2a import to_a2a</code>. <code>to_a2a(agent | Workflow, host, port, agent_card=None, task_store=None, security_schemes=…, runner=…)</code> returns a Starlette app. <code>port</code> is only written into the card, so it must match uvicorn's port.</li>
+<li>Alternatively: <code>adk api_server --a2a</code> mounts agent folders that contain an <code>agent.json</code> at <code>/a2a/{app}</code>. <code>adk generate_agent_card</code> writes the card.</li>
+<li>Consume: <code>from google.adk.a2a.agent import RemoteA2aAgent</code> (the old path <code>google.adk.agents.remote_a2a_agent</code> still works). <code>RemoteA2aAgent(name, agent_card=&lt;URL|path|AgentCard&gt;, auth_scheme=…, auth_credential=…, a2a_client_factory=…, a2a_request_meta_provider=…)</code>.</li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> 2.16.0: the default in-memory task store keeps tasks for 1 h, holds at most 10k, and scopes them to the creating user. <strong>Use a durable task store in production.</strong></li>
+<li><span class="mk wn" title="Watch out" aria-label="Watch out"></span> <strong>ADK does not propagate W3C trace context over A2A by itself.</strong> See Day 8.</li>
+</ul>
+<p><strong>Lab 4: shared parts-lookup agent</strong> <span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> (card serving and card resolution ran; no LLM round-trip)</p>
+<p><code>parts_agent/agent.py</code>:</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">from google.adk import Agent
+from google.adk.a2a.utils.agent_to_a2a import to_a2a
+
+def find_parts(dtc_code: str, model: str) -&gt; list[dict]:
+    &quot;&quot;&quot;Find candidate replacement parts for a diagnostic trouble code.&quot;&quot;&quot;
+    return [{&quot;part_no&quot;: &quot;TCM-4471&quot;, &quot;desc&quot;: &quot;Transmission control module&quot;, &quot;price_usd&quot;: 812.0}]
+
+def part_availability(part_no: str, dealer_id: str) -&gt; dict:
+    &quot;&quot;&quot;Check part stock at a dealer / regional DC.&quot;&quot;&quot;
+    return {&quot;part_no&quot;: part_no, &quot;on_hand&quot;: 0, &quot;dc_eta_days&quot;: 2}
+
+root_agent = Agent(name=&quot;parts_lookup&quot;, model=&quot;gemini-3.5-flash&quot;,
+                   description=&quot;Shared OEM parts catalog: map DTCs to parts, check availability.&quot;,
+                   instruction=&quot;Answer only from tool results.&quot;, tools=[find_parts, part_availability])
+a2a_app = to_a2a(root_agent, port=8001)
+# uvicorn parts_agent.agent:a2a_app --port 8001
+# curl localhost:8001/.well-known/agent-card.json | jq
+</code></pre></div>
+<p>In the claim agent:</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">from google.adk.a2a.agent import RemoteA2aAgent
+parts = RemoteA2aAgent(name=&quot;parts_lookup&quot;, description=&quot;Shared OEM parts catalog&quot;,
+                       agent_card=&quot;http://localhost:8001/.well-known/agent-card.json&quot;)
+# Option A: sub_agents=[..., parts]   (transfer: parts agent talks to the user)
+# Option B: tools=[AgentTool(agent=parts)]   (parent keeps control; usually right for a shared service)
+</code></pre></div>
+<p>Then:</p>
+<ol>
+<li>Run both processes. Inspect the A2A JSON-RPC traffic: task, message, artifact.</li>
+<li>Add <code>a2a_request_meta_provider</code> to forward <code>tenant_id</code> and <code>claim_id</code> as request metadata.</li>
+<li>Add an API-key <code>security_schemes</code> entry to the card and pass <code>auth_scheme</code>/<code>auth_credential</code> on the consumer.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>What URL path serves the agent card, and which protocol version does ADK 2.16 advertise with a2a-sdk 1.x?</li>
+<li>Why must the <code>port</code> argument of <code>to_a2a</code> match the uvicorn port?</li>
+<li>Sub-agent versus <code>AgentTool</code> wrapping of a <code>RemoteA2aAgent</code>: what is the trade-off for a shared platform agent?</li>
+<li>What changed about the default task store in 2.16.0, and why does it matter for multi-tenancy?</li>
+<li>Which ADK hooks let you attach custom metadata (tenant, correlation id) to outbound A2A requests?</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li><strong>Shared A2A agents are platform-owned services</strong> with their own lifecycle, SLOs and card. Use-case manifests declare <em>dependencies</em> on them by registry name, never by raw URL. The platform resolves names to cards (Agent Registry or your own catalog) and injects auth.</li>
+<li>Card governance matters: the card advertises skills and security schemes to every consumer. Version it and review it like an API contract.</li>
+<li>Tenant isolation across A2A: forward tenant and end-user context in request metadata, and enforce it server-side (the 2.16 task store is user-scoped, not tenant-scoped).</li>
+<li>Prefer <code>AgentTool(RemoteA2aAgent)</code> for shared services, so the calling use case keeps conversational control and its own audit trail.</li>
+<li>On Agent Runtime, A2A agent hosting is <span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> <strong>Preview</strong>. On Cloud Run or GKE it's simply your Starlette app.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li><code>/.well-known/agent-card.json</code>, advertising protocol <code>&quot;1.0&quot;</code>.</li>
+<li><code>port</code> is only written into the generated card's URL. If it differs, clients get a card pointing at the wrong endpoint.</li>
+<li>As a sub-agent, the remote agent takes over the conversation (transfer), which is right for a specialist conversation. <code>AgentTool</code> keeps control and audit in the caller and is usually right for a shared service.</li>
+<li>It is now bounded (1 h retention, 10k tasks) and scoped to the creating user. It's still in-memory and not tenant-aware, so production needs a durable, tenant-partitioned store.</li>
+<li><code>a2a_request_meta_provider</code>, <code>A2aRemoteAgentConfig</code> (request interceptors) and a custom <code>a2a_client_factory</code>/httpx client.</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-5-sessions-state-memory-and-artifacts">Day 5: Sessions, state, memory and artifacts</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Choose and configure SessionService backends. Master state scopes and state deltas.</li>
+<li>Use rewind, events compaction and context caching.</li>
+<li>Use long-term memory (Memory Bank, RAG, SQLite) and versioned artifacts.</li>
+</ul>
+<p><strong>Read</strong></p>
+<ul>
+<li>https://adk.dev/sessions/, https://adk.dev/sessions/session/, https://adk.dev/sessions/state/</li>
+<li>https://adk.dev/sessions/session/rewind/, and the migration notes under https://adk.dev/sessions/session/migrate/</li>
+<li>https://adk.dev/sessions/memory/</li>
+<li>https://adk.dev/artifacts/</li>
+<li>https://adk.dev/context/compaction/ and https://adk.dev/context/caching/</li>
+<li>https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank</li>
+</ul>
+<p><strong>Key facts</strong></p>
+<ul>
+<li>Session services:
+<ul>
+<li><code>InMemorySessionService</code></li>
+<li><code>DatabaseSessionService(db_url=…)</code> (async SQLAlchemy, <code>[db]</code> extra)</li>
+<li><code>SqliteSessionService</code></li>
+<li><code>VertexAiSessionService(project, location, agent_engine_id)</code>, i.e. Agent Platform Sessions</li>
+<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> <code>BufferedSessionService</code> (2.15.0, experimental) and MongoDB sessions (experimental)</li>
+<li>URI form for the CLI and <code>get_fast_api_app</code>: <code>agentengine://&lt;id&gt;</code>, <code>sqlite://…</code>, <code>postgresql+asyncpg://…</code>, <code>memory://</code></li>
+</ul>
+</li>
+<li>State prefixes: none (session scope), <code>user:</code>, <code>app:</code>, <code>temp:</code> (one invocation only; never persisted, excluded from rewind).</li>
+<li>Write state via <code>ctx.state[...]</code> (recorded into <code>actions.state_delta</code>), <code>output_key</code>, or <code>EventActions(state_delta=…)</code>. <strong>Never mutate <code>session.state</code> directly.</strong></li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> 2.0: events gained <code>node_info</code>/<code>output</code>. If you hand-rolled a session DB schema, migrate it.</li>
+<li>Rewind: <code>runner.rewind_async(user_id=, session_id=, rewind_before_invocation_id=)</code> appends a compensating event. Nothing is deleted. Exposed over REST since 2.14.0.</li>
+<li>Memory: <code>InMemoryMemoryService</code>, <code>SqliteMemoryService</code> (FTS5), <code>VertexAiMemoryBankService(project, location, agent_engine_id, credentials=…)</code>, <code>VertexAiRagMemoryService</code>. Tools: <code>load_memory</code> (model-invoked) and <code>preload_memory</code> (injected each turn).</li>
+<li>Artifacts: <code>InMemoryArtifactService</code>, <code>GcsArtifactService(bucket_name)</code>, <code>FileArtifactService</code>. Versions start at 0. A <code>user:</code> filename prefix makes an artifact user-scoped. <code>ctx.save_artifact(filename, types.Part, custom_metadata=…)</code>.</li>
+<li><code>App(events_compaction_config=EventsCompactionConfig(...), context_cache_config=ContextCacheConfig(...))</code>.</li>
+</ul>
+<p><strong>Lab 5: durable claims</strong></p>
+<ol>
+<li>Switch to <code>adk web --session_service_uri sqlite:///./sessions.db warranty/</code>. Restart the server and resume a claim.</li>
+<li>State design: <code>app:labor_rate_table</code> (shared), <code>user:dealer_id</code> (per dealer user), <code>claim_draft</code> (session), <code>temp:dms_raw</code> (scratch).</li>
+<li>Add a tool that saves the uploaded repair-order PDF and a photo of the failed part as artifacts (<code>ctx.save_artifact</code>), with <code>custom_metadata={&quot;claim_id&quot;: …}</code>. List the versions.</li>
+<li>Add <code>preload_memory</code> and an <code>after_agent_callback</code> that calls <code>ctx.add_session_to_memory()</code> when a claim is submitted. Later sessions for the same VIN should recall the prior claims.</li>
+<li>Rewind a session to before a wrong VIN was entered, and inspect the events.</li>
+<li>Turn on compaction (<code>compaction_interval=5</code>) and diff the LLM request sizes in traces.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>Which state prefix is never persisted, and what else does it skip?</li>
+<li>Why must state changes go through <code>Context</code>/<code>EventActions</code> rather than <code>session.state</code>?</li>
+<li>How does rewind preserve auditability?</li>
+<li><code>load_memory</code> versus <code>preload_memory</code>: cost and latency trade-offs?</li>
+<li>How do you make an artifact visible across all of a user's sessions?</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li><strong>The platform owns every service backend.</strong> The manifest selects a <em>class</em> of storage (for example <code>sessions: durable</code>, <code>memory: memory-bank</code>, <code>artifacts: gcs</code>), not connection strings. Map these to per-tenant resources: a separate Agent Platform Sessions engine per tenant or per environment, a GCS bucket or prefix with CMEK per tenant, and a database schema per tenant.</li>
+<li><code>app:</code> state is <strong>per ADK app name, not per tenant</strong>. If several tenants share one app name, you leak data. Make the app name tenant-qualified.</li>
+<li>Agent Platform Sessions and Memory Bank started billing on <strong>2026-09-01</strong> (storage $0.30/GiB-mo plus operations). Add them to tenant chargeback.</li>
+<li>Rewind and append-only events are a good <em>foundation</em> for audit, but they are mutable at the database level. See the gap list.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li><code>temp:</code>. It is also excluded from rewind deltas and dropped by <code>VertexAiSessionService.create_session</code>.</li>
+<li>Only deltas recorded on events are persisted by <code>append_event</code> and replayable. Direct mutation is lost or inconsistent across replicas.</li>
+<li>It appends a compensating rewind event computed from history. Original events remain.</li>
+<li><code>load_memory</code> costs an extra tool round-trip only when the model asks. <code>preload_memory</code> adds retrieval latency and tokens on every turn, but never misses.</li>
+<li>Save it without a <code>session_id</code> (user scope) or prefix the filename with <code>user:</code>.</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-6-callbacks-and-plugins-guardrails-audit-runtime-knobs">Day 6: Callbacks and plugins (guardrails, audit, runtime knobs)</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Master the eight callback hooks and their short-circuit semantics.</li>
+<li>Write plugins for cross-cutting policy: audit, guardrails, retry, global instructions.</li>
+<li>Know the built-in plugins and <code>RunConfig</code> knobs.</li>
+</ul>
+<p><strong>Read</strong></p>
+<ul>
+<li>https://adk.dev/callbacks/, https://adk.dev/callbacks/types-of-callbacks/, https://adk.dev/callbacks/design-patterns-and-best-practices/</li>
+<li>https://adk.dev/plugins/ and https://adk.dev/plugins/reflect-and-retry/</li>
+<li>https://adk.dev/runtime/runconfig/</li>
+</ul>
+<p><strong>Key facts</strong></p>
+<ul>
+<li>Agent callbacks: <code>before/after_agent</code>, <code>before/after_model</code>, <code>on_model_error</code>, <code>before/after_tool</code>, <code>on_tool_error</code>.</li>
+<li>Short-circuit rules:
+<ul>
+<li>A truthy <code>Content</code> or <code>LlmResponse</code> skips or replaces the agent or model step.</li>
+<li>For tools, <strong>any non-None dict, even <code>{}</code>, skips the tool</strong>.</li>
+<li>In callback lists, execution stops at the first truthy (agent and model hooks) or non-None (tool and error hooks) result.</li>
+</ul>
+</li>
+<li><code>BasePlugin</code> hooks: <code>on_user_message</code>, <code>before_run</code>, <code>on_event</code>, <code>after_run</code>, and the agent, model and tool hooks above. <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <code>on_agent_error_callback</code> / <code>on_run_error_callback</code> (2.5.0) only notify; the error is re-raised.</li>
+<li><strong>Plugins run before agent callbacks, in registration order.</strong> A plugin that returns a value skips the remaining plugins and the agent callbacks.</li>
+<li>Built-in plugins: <code>LoggingPlugin</code>, <code>DebugLoggingPlugin</code>, <code>BigQueryAgentAnalyticsPlugin</code>, <code>ReflectAndRetryToolPlugin</code>, <code>ReflectAndRetryModelPlugin</code> (2.6), <code>GlobalInstructionPlugin</code>, <code>ContextFilterPlugin</code>, <code>SaveFilesAsArtifactsPlugin</code>, <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <code>ToolCallIntegrityPlugin</code> (2.11: HMAC-stamps function calls and rejects tampered or unstamped ones), <code>AutoTracingPlugin</code> (debug), <span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> <code>GroundingPlugin</code> (2.16, experimental), and <code>ModelArmorPlugin</code> (Day 9).</li>
+<li><code>RunConfig</code>: <code>max_llm_calls</code>, <code>streaming_mode</code>, <code>telemetry</code>, <code>labels</code>, <code>service_tier</code>, <code>custom_metadata</code>, <code>tool_thread_pool_config</code>, …</li>
+<li>Feature flags: <code>ADK_ENABLE_&lt;FEATURE&gt;</code> / <code>ADK_DISABLE_&lt;FEATURE&gt;</code> env vars, or <code>--enable_features/--disable_features</code> on the CLI (<code>google.adk.features</code>).</li>
+</ul>
+<p><strong>Lab 6: platform_kit plugins</strong> <span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> (plugin and callback snippets ran with a stubbed model)</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python"># platform_kit/plugins.py
+import json, logging, hashlib, time
+from google.adk.plugins import BasePlugin
+log = logging.getLogger(&quot;platform.audit&quot;)
+
+class AuditPlugin(BasePlugin):
+    def __init__(self): super().__init__(name=&quot;platform_audit&quot;)
+    def _emit(self, kind, ctx, **kw):
+        rec = {&quot;ts&quot;: time.time(), &quot;kind&quot;: kind, &quot;app&quot;: ctx.app_name if hasattr(ctx, &quot;app_name&quot;) else None,
+               &quot;user&quot;: ctx.user_id, &quot;session&quot;: ctx.session.id, &quot;invocation&quot;: ctx.invocation_id, **kw}
+        log.info(json.dumps(rec, default=str))          # Day 8: also stamp trace_id/span_id
+    async def before_tool_callback(self, *, tool, tool_args, tool_context):
+        self._emit(&quot;tool_call&quot;, tool_context, tool=tool.name, args=tool_args,
+                   fc_id=tool_context.function_call_id); return None
+    async def after_tool_callback(self, *, tool, tool_args, tool_context, result):
+        self._emit(&quot;tool_result&quot;, tool_context, tool=tool.name,
+                   result_sha256=hashlib.sha256(json.dumps(result, default=str).encode()).hexdigest()); return None
+    async def on_tool_error_callback(self, *, tool, tool_args, tool_context, error):
+        self._emit(&quot;tool_error&quot;, tool_context, tool=tool.name, error=repr(error)); return None
+
+class ClaimPolicyPlugin(BasePlugin):
+    &quot;&quot;&quot;Guardrail: block claim submission above a tenant ceiling or for uncovered components.&quot;&quot;&quot;
+    def __init__(self, ceiling_usd: float = 5000): super().__init__(name=&quot;claim_policy&quot;); self.ceiling = ceiling_usd
+    async def before_tool_callback(self, *, tool, tool_args, tool_context):
+        if tool.name == &quot;submit_claim&quot; and tool_args.get(&quot;amount_usd&quot;, 0) &gt; self.ceiling:
+            return {&quot;error&quot;: f&quot;Policy: claims over ${self.ceiling} need adjuster review.&quot;}   # short-circuits
+        return None
+</code></pre></div>
+<p>Register them with <code>App(name=..., root_agent=..., plugins=[AuditPlugin(), ClaimPolicyPlugin(), GlobalInstructionPlugin(...), ReflectAndRetryToolPlugin(max_retries=2)])</code>.</p>
+<p>Exercises:</p>
+<ol>
+<li>Prove the ordering: add an agent-level <code>before_tool_callback</code> and show that the plugin short-circuit skips it.</li>
+<li>Add a <code>before_model_callback</code> that redacts VIN-adjacent PII (owner name, phone) from <code>llm_request</code>.</li>
+<li>Inject with zero tenant code: <code>get_fast_api_app(..., extra_plugins=[&quot;platform_kit.plugins.AuditPlugin&quot;])</code>. <strong>This is your platform injection seam</strong>: fully qualified names, instantiated by the server.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>A <code>before_tool_callback</code> returns <code>{}</code>. What happens?</li>
+<li>Plugin A returns an <code>LlmResponse</code> from <code>before_model_callback</code>. Which other code is skipped?</li>
+<li>Why put the PII redactor in a plugin rather than an agent callback?</li>
+<li>What do <code>on_run_error_callback</code> hooks <em>not</em> allow you to do?</li>
+<li>Name two ways to cap runaway cost per invocation.</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li><strong>Plugins are the platform's enforcement point; callbacks belong to the tenant.</strong> Plugins run first and can veto, so mandatory policy (audit, PII, Model Armor, spend caps, tool allowlists) lives in platform plugins injected via <code>App</code> or <code>extra_plugins</code>. Tenants may add callbacks but can't bypass plugins, as long as tenants don't control the <code>App</code>. That is one more reason the platform constructs it.</li>
+<li>Make plugin configuration manifest-driven but <strong>platform-validated</strong>: tenants choose from a menu (<code>guardrails: [pii_redaction, claim_ceiling(5000)]</code>), and the platform maps the names to implementations.</li>
+<li><code>ToolCallIntegrityPlugin</code> mitigates function-call tampering between model and executor. It's worth enabling platform-wide.</li>
+<li>Callbacks run in-process. A malicious tenant callback can bypass anything. If tenants supply code, isolate tenants by process or service (one Cloud Run service per use case), not by plugin.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li>The tool is skipped; <code>{}</code> becomes the tool result (non-None).</li>
+<li>The model call, any later plugins' <code>before_model_callback</code>, and the agent's own <code>before_model_callback</code>.</li>
+<li>Plugins apply globally to all agents in the App, run before (and can override) agent callbacks, and are platform-controlled.</li>
+<li>Recover or suppress: they notify only, and the exception is re-raised.</li>
+<li><code>RunConfig.max_llm_calls</code> (or <code>ADK_MAX_LLM_CALLS</code>), plus a plugin that counts tokens and LLM calls and short-circuits <code>before_model_callback</code>. Also <code>service_tier</code>/model routing.</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-7-auth-oauth-delegated-identity-service-accounts-entra-federation">Day 7: Auth (OAuth, delegated identity, service accounts, Entra federation)</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Understand ADK's auth model: <code>AuthScheme</code> + <code>AuthCredential</code> → <code>AuthConfig</code>, the interactive OAuth flow, credential services and pluggable auth providers.</li>
+<li>Distinguish agent identity (service accounts, Agent Identity) from user-delegated identity (3LO/OBO).</li>
+<li>Map Microsoft Entra ID into GCP and into downstream APIs.</li>
+</ul>
+<p><strong>Read</strong></p>
+<ul>
+<li>https://adk.dev/tools-custom/authentication/</li>
+<li>https://adk.dev/safety/ (Agent-Auth versus User-Auth section)</li>
+<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> https://adk.dev/integrations/agent-identity/ (ADK integration, <strong>Preview</strong>)</li>
+<li>https://docs.cloud.google.com/iam/docs/agent-identity-overview and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity</li>
+<li>https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds (Azure/Entra → GCP)</li>
+<li>https://docs.cloud.google.com/iam/docs/workforce-sign-in-microsoft-entra-id</li>
+</ul>
+<p><strong>Key facts</strong></p>
+<ul>
+<li><code>AuthCredentialTypes</code>: <code>API_KEY</code>, <code>HTTP</code>, <code>OAUTH2</code>, <code>OPEN_ID_CONNECT</code>, <code>SERVICE_ACCOUNT</code>. OAuth2 supports PKCE.</li>
+<li>Helpers: <code>google.adk.tools.openapi_tool.auth.auth_helpers</code> (<code>token_to_scheme_credential</code>, <code>service_account_dict_to_scheme_credential</code>, <code>openid_url_to_scheme_credential</code>).</li>
+<li>The interactive flow has four steps:
+<ol>
+<li>A tool calls <code>ctx.request_credential(auth_config)</code>.</li>
+<li>The runner emits an <code>adk_request_credential</code> function call containing <code>auth_uri</code>.</li>
+<li>The client redirects the user, then returns a <code>FunctionResponse</code> carrying <code>auth_response_uri</code>.</li>
+<li>ADK exchanges the code, stores the token and retries the tool. With resumability on, the client passes the original invocation id.</li>
+</ol>
+</li>
+<li><code>AuthenticatedFunctionTool(func=, auth_config=)</code> injects a <code>credential: AuthCredential</code> parameter.</li>
+<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> Credential services: <code>InMemoryCredentialService</code>, <code>SessionStateCredentialService</code> (the docs call them experimental). <strong>There is no Secret Manager or KMS-backed credential store out of the box.</strong> <code>_kms_encryptor</code> (private) envelope-encrypts Google tool credentials when <code>GOOGLE_CREDENTIAL_KMS_KEY</code> is set.</li>
+<li>Pluggable providers (stable): subclass <code>BaseAuthProvider</code> and register with <code>CredentialManager.register_auth_provider(...)</code>.</li>
+<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> <strong>Agent Identity</strong> (Google Cloud):
+<ul>
+<li>Each agent gets a SPIFFE principal with a 24 h auto-rotated X.509 certificate. Tokens are bound via mTLS/DPoP.</li>
+<li>There is an auth manager for 2LO, 3LO, API keys and delegated user tokens. Audit logs record both the user and the agent.</li>
+<li>Enable on Agent Runtime with <code>identity_type=AGENT_IDENTITY</code>. It's also available for Cloud Run and GKE.</li>
+<li>ADK side: <code>google.adk.integrations.agent_identity.GcpAuthProvider</code> + <code>GcpAuthProviderScheme(name=&quot;projects/…/authProviders/…&quot;)</code> (<code>[agent-identity]</code> extra).</li>
+<li>Treat it as Preview.</li>
+</ul>
+</li>
+<li><strong>Entra ID: ADK has no native Entra provider.</strong> There are three paths:
+<ol>
+<li>Workloads in Azure calling GCP: Workload Identity Federation (Entra/Azure as the OIDC IdP) → federated credentials passed to e.g. <code>VertexAiMemoryBankService(credentials=…)</code>.</li>
+<li>Humans signing in to GCP with Entra: Workforce Identity Federation.</li>
+<li>User-delegated calls to Entra-protected APIs: a standard OAuth2 authorization-code scheme against <code>login.microsoftonline.com/{tenant}/oauth2/v2.0/*</code>.</li>
+</ol>
+</li>
+<li><strong>On-behalf-of (OBO) token exchange is not built in.</strong> Implement it as a custom <code>BaseAuthProvider</code>.</li>
+</ul>
+<p><strong>Lab 7: dealer-delegated claim submission</strong></p>
+<ol>
+<li>Put the OEM claims API behind an OpenAPI spec with an <code>OAuth2</code> authorization-code scheme. Use Entra (or any IdP) as the authorization server:<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">from fastapi.openapi.models import OAuth2, OAuthFlows, OAuthFlowAuthorizationCode
+from google.adk.auth import AuthCredential, AuthCredentialTypes, OAuth2Auth
+scheme = OAuth2(flows=OAuthFlows(authorizationCode=OAuthFlowAuthorizationCode(
+    authorizationUrl=f&quot;https://login.microsoftonline.com/{TENANT}/oauth2/v2.0/authorize&quot;,
+    tokenUrl=f&quot;https://login.microsoftonline.com/{TENANT}/oauth2/v2.0/token&quot;,
+    scopes={&quot;api://oem-claims/Claims.Submit&quot;: &quot;submit&quot;, &quot;offline_access&quot;: &quot;refresh&quot;})))
+cred = AuthCredential(auth_type=AuthCredentialTypes.OAUTH2, oauth2=OAuth2Auth(client_id=..., client_secret=...))
+claims_api = OpenAPIToolset(spec_str=spec, spec_str_type=&quot;yaml&quot;, auth_scheme=scheme, auth_credential=cred)
+</code></pre></div>
+</li>
+<li>Write a tiny client loop (or use <code>adk web</code>). Detect <code>adk_request_credential</code>, open <code>auth_uri</code>, then post back the redirect URL.</li>
+<li>Use a <strong>service account</strong> credential for the DMS MCP (agent identity: server-to-server) via <code>header_provider</code> that mints an ID token, while the claims API uses the <strong>user</strong> token. Write down which identity appears in each downstream audit log.</li>
+<li>Sketch (on paper) an <code>EntraOboAuthProvider(BaseAuthProvider)</code> that exchanges an incoming user assertion for a downstream token.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>Walk through the <code>adk_request_credential</code> round trip.</li>
+<li>Where are user OAuth tokens stored by default, and why is that a platform problem?</li>
+<li>What does Agent Identity give you that a per-agent service account doesn't?</li>
+<li>Which Google Cloud mechanism lets an Azure-hosted component call Vertex/Agent Platform without a key file?</li>
+<li>Where would you implement Entra OBO in ADK?</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li><strong>Identity is a platform concern end to end.</strong> The manifest declares <em>auth bindings by name</em> (for example <code>oem-claims-api: user-delegated(entra:oem-tenant, scopes=[…])</code>, <code>dms: agent-identity</code>). The platform holds client secrets (Secret Manager), registers auth providers at startup, and supplies a durable, encrypted credential service. You must build that last part: implement <code>BaseCredentialService</code> on Firestore or Spanner with KMS, or use the Agent Identity auth manager.</li>
+<li>Prefer <strong>Agent Identity</strong> (or one service account per use case) so that GCP audit logs carry an agent principal. Never share one runtime service account across tenants.</li>
+<li>Entra-centric enterprises will need: Workforce Identity Federation for operators, WIF for cross-cloud workloads, OAuth2/OIDC schemes for user-delegated API calls, and a custom OBO provider. This is a reusable platform module.</li>
+<li>Propagate <em>who the end user is</em> into audit records and A2A metadata. ADK does not carry a verified end-user identity across agent hops for you.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li>The tool calls <code>request_credential</code>. The runner yields an <code>adk_request_credential</code> function call containing an <code>AuthConfig</code> with <code>auth_uri</code>. The client redirects the user and sends a <code>FunctionResponse</code> with <code>auth_response_uri</code> and <code>redirect_uri</code>. ADK exchanges the code, stores the token and retries the tool.</li>
+<li>In the configured credential service: in-memory or session state, which is neither durable nor encrypted at rest beyond the session store. Production needs an encrypted, tenant-partitioned store.</li>
+<li>A platform-managed, attestable per-agent principal (SPIFFE) with short-lived bound credentials, managed 2LO/3LO, and dual user-plus-agent audit attribution.</li>
+<li>Workload Identity Federation with Azure/Entra as the OIDC provider.</li>
+<li>A custom <code>BaseAuthProvider</code> registered via <code>CredentialManager.register_auth_provider</code>.</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-8-opentelemetry-reconstructing-what-an-agent-did">Day 8: OpenTelemetry (reconstructing what an agent did)</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Understand ADK's span model and GenAI semantic-convention attributes (schema v2).</li>
+<li>Export to Cloud Trace and OTLP. Control prompt and content capture.</li>
+<li>Make W3C <code>traceparent</code> flow end to end: client → Cloud Run → MCP → A2A → parts agent.</li>
+<li>Correlate audit logs with traces.</li>
+</ul>
+<p><strong>Read</strong></p>
+<ul>
+<li>https://adk.dev/observability/traces/ (and the other pages under https://adk.dev/observability/)</li>
+<li>OTel GenAI semconv: https://opentelemetry.io/docs/specs/semconv/gen-ai/</li>
+<li>W3C Trace Context: https://www.w3.org/TR/trace-context/</li>
+<li>Source of truth: <code>src/google/adk/telemetry/</code> in https://github.com/google/adk-python (<code>_schema_version.py</code>, <code>context.py</code>, <code>_metrics.py</code>)</li>
+</ul>
+<p><strong>Key facts (verified in source)</strong></p>
+<ul>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <strong>Schema v2 is the default</strong> (<code>ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2</code>, semconv 1.44). Its spans:
+<ul>
+<li><code>invoke_workflow {name}</code></li>
+<li><code>invoke_node {name}</code></li>
+<li><code>invoke_agent {agent}</code></li>
+<li><code>execute_tool {tool}</code></li>
+<li><code>generate_content {model}</code></li>
+<li><strong>There is no <code>call_llm</code> span.</strong> Set <code>=1</code> for the legacy schema, supported until at least 2027-03-31.</li>
+</ul>
+</li>
+<li>Attributes:
+<ul>
+<li><code>gen_ai.operation.name</code>, <code>gen_ai.agent.name</code>, <code>gen_ai.conversation.id</code> (= session id), <code>gen_ai.request.model</code>, <code>gen_ai.provider.name</code>, <code>gen_ai.usage.*</code>, <code>gen_ai.tool.call.*</code></li>
+<li>Vendor: <code>gcp.vertex.agent.invocation_id|event_id|session_id</code></li>
+</ul>
+</li>
+<li>Content capture:
+<ul>
+<li><code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT</code> = <code>NO_CONTENT</code> (default) | <code>EVENT_ONLY</code> | <code>SPAN_ONLY</code> | <code>SPAN_AND_EVENT</code>.</li>
+<li><span class="mk wn" title="Watch out" aria-label="Watch out"></span> <strong><code>ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS</code> defaults to <code>true</code></strong> (legacy ADK spans carry prompts). Set it to <code>false</code> for PII.</li>
+<li>The admin lock <code>ADK_TELEMETRY_IGNORE_RUN_CONFIG=1</code> stops per-request overrides.</li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> 2.16 keeps secrets out of spans.</li>
+</ul>
+</li>
+<li>Metrics: <code>gen_ai.invoke_agent.duration</code>, <code>gen_ai.execute_tool.duration</code>, <code>gen_ai.client.inference.duration</code> (2.16), token-usage counters (input, output, cache, reasoning).</li>
+<li>Exporters:
+<ul>
+<li><code>google.adk.telemetry.setup.maybe_set_otel_providers(...)</code> honours <code>OTEL_EXPORTER_OTLP_*_ENDPOINT</code> and never overrides an existing global provider.</li>
+<li><code>google.adk.telemetry.google_cloud.get_gcp_exporters(...)</code> sends OTLP to <code>telemetry.googleapis.com</code>, which feeds Cloud Trace.</li>
+<li>CLI flag <code>--otel_to_cloud</code> <span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> (marked experimental); <code>--trace_to_cloud</code> is legacy.</li>
+</ul>
+</li>
+<li><strong>Inbound traceparent:</strong>
+<ul>
+<li><code>get_fast_api_app</code> installs middleware that extracts W3C <code>traceparent</code>, baggage and Agent Engine's <code>Google-Agent-Engine-Traceparent</code>.</li>
+<li>FastAPI ≥ 0.142 also traces natively. A test request carrying <code>traceparent</code> produced a child server span in the same trace.</li>
+</ul>
+</li>
+<li><strong>Outbound:</strong>
+<ul>
+<li>MCP: context goes into MCP <code>_meta</code>, not HTTP headers. Your MCP server must extract it from <code>_meta</code>.</li>
+<li>A2A/httpx: <strong>no injection unless you instrument httpx.</strong> ADK auto-instruments httpx only when <code>GOOGLE_CLOUD_AGENT_ENGINE_ID</code> is set (on Agent Runtime). <strong>On Cloud Run or GKE, call <code>HTTPXClientInstrumentor().instrument()</code> yourself.</strong></li>
+<li>a2a-sdk 1.x ships <code>a2a.plugins.otel.OpenTelemetryPlugin</code>, but ADK does not wire it up (unverified how to attach it).</li>
+</ul>
+</li>
+<li><span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> <code>adk telemetry enable|disable</code> controls ADK's own CLI usage metrics. It is <strong>not</strong> OTel.</li>
+</ul>
+<p><strong>Lab 8: end-to-end trace of one claim</strong></p>
+<p><code>platform_kit/telemetry.py</code> (call it before building the app):</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">import google.auth
+from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
+from google.adk.telemetry.setup import maybe_set_otel_providers
+from google.adk.telemetry.google_cloud import get_gcp_exporters, get_gcp_resource
+
+def init_telemetry():
+    creds, project = google.auth.default()
+    maybe_set_otel_providers([get_gcp_exporters(enable_cloud_tracing=True, enable_cloud_metrics=True,
+                                                enable_cloud_logging=True, google_auth=(creds, project))],
+                             otel_resource=get_gcp_resource(project))
+    HTTPXClientInstrumentor().instrument()        # outbound traceparent on A2A / OpenAPI / MCP-HTTP calls
+</code></pre></div>
+<p>Steps:</p>
+<ol>
+<li>Run Jaeger locally (<code>OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318</code>) or use Cloud Trace.</li>
+<li>Send a request with <code>traceparent: 00-&lt;32hex&gt;-&lt;16hex&gt;-01</code> to the claim agent. Verify that one trace shows <code>invoke_agent warranty_desk</code> → <code>generate_content</code> → <code>execute_tool get_vehicle</code> (MCP) → <code>execute_tool parts_lookup</code> → <em>parts agent's</em> server span (only after httpx instrumentation is on in both processes).</li>
+<li>In the parts agent and DMS MCP server, extract context (from HTTP headers for A2A, and from <code>_meta</code> for MCP) so their internal spans join the trace.</li>
+<li>Update <code>AuditPlugin._emit</code> to add <code>trace_id</code>/<code>span_id</code> from <code>opentelemetry.trace.get_current_span().get_span_context()</code>.</li>
+<li>Set <code>ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false</code> and confirm prompts disappear while structure remains.</li>
+<li>Optional: route content to a separate, restricted sink with <code>EVENT_ONLY</code> capture plus a log pipeline with stricter IAM.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>Which spans would you find in a v2-schema trace for a single tool-using turn? Which span from v1 disappeared?</li>
+<li>Why might a Cloud Run deployment lose the trace at the A2A hop when Agent Runtime doesn't?</li>
+<li>Where does ADK put trace context for MCP calls, and what does that require of MCP servers?</li>
+<li>Which two env vars control prompt content in spans, and what are their defaults?</li>
+<li>How do you prevent a tenant from turning on content capture per request?</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li>Telemetry bootstrap is <strong>platform code baked into the base image</strong>: providers, exporters, httpx instrumentation, resource attributes (<code>tenant.id</code>, <code>usecase.id</code>, <code>manifest.version</code>, <code>deployment.flight</code>), the admin lock, and content-capture policy. Tenants get no knobs except through the manifest.</li>
+<li>Use <code>gen_ai.conversation.id</code> (session) + <code>gcp.vertex.agent.invocation_id</code> + <code>trace_id</code> as the <strong>join keys</strong> between traces, audit logs, BigQuery analytics and eval results.</li>
+<li>Trace sampling versus audit completeness: traces are sampled and lossy, so <strong>never use traces as your audit record</strong>. Audit goes through the plugin to an append-only sink, and traces are for debugging. See the gap list.</li>
+<li>Standardise MCP-server and A2A-agent templates that extract context, so that shared services join tenant traces.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li><code>invoke_agent</code>, <code>generate_content</code>, <code>execute_tool</code> (plus <code>invoke_workflow</code>/<code>invoke_node</code> if graph-based). <code>call_llm</code> is gone.</li>
+<li>ADK auto-instruments httpx only when <code>GOOGLE_CLOUD_AGENT_ENGINE_ID</code> is set, so on Cloud Run outbound A2A requests carry no <code>traceparent</code> unless you instrument them.</li>
+<li>In the MCP request <code>_meta</code> field. Servers must extract the context from <code>_meta</code>, not from HTTP headers.</li>
+<li><code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT</code> (default no content) and <code>ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS</code> (default <strong>true</strong>).</li>
+<li>Set <code>ADK_TELEMETRY_IGNORE_RUN_CONFIG=1</code>, which ignores <code>RunConfig.telemetry</code> overrides.</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-9-evaluation-safety-and-code-execution-sandboxing">Day 9: Evaluation, safety and code-execution sandboxing</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Build eval sets, including trajectory, response, rubric and multi-turn simulation. Make them a CI gate.</li>
+<li>Layer safety: Gemini filters, Model Armor, policy plugins, tool confirmation and SSRF guards.</li>
+<li>Choose a code executor and understand what each one isolates.</li>
+</ul>
+<p><strong>Read: evaluation</strong></p>
+<ul>
+<li>https://adk.dev/evaluate/, https://adk.dev/evaluate/criteria/, https://adk.dev/evaluate/user-sim/</li>
+<li>Schemas in source: <code>src/google/adk/evaluation/eval_set.py</code>, <code>eval_case.py</code>, <code>eval_config.py</code></li>
+</ul>
+<p><strong>Read: safety</strong></p>
+<ul>
+<li>https://adk.dev/safety/ (its code-execution section is stale and still points at the deprecated Vertex Code Interpreter)</li>
+<li>https://adk.dev/integrations/model-armor/ (the docs lag the code: tool-output screening via <code>tool_output_template_name</code> exists since 2.12.0)</li>
+<li>https://adk.dev/integrations/code-execution/, https://adk.dev/integrations/code-exec-agent-runtime/, https://adk.dev/integrations/gke-code-executor/</li>
+<li>https://docs.cloud.google.com/model-armor/overview</li>
+</ul>
+<p><strong>Key facts: evaluation</strong></p>
+<ul>
+<li><code>adk eval &lt;agent_dir&gt; &lt;file.evalset.json[:case1,case2]&gt;… [--config_file_path] [--num_runs N] [--parallelism N] [--print_detailed_results] [--eval_storage_uri gs://…]</code>.</li>
+<li><strong>The exit code is 1 on any failure</strong>, so it works as a CI gate as-is.</li>
+<li>Metrics:
+<ul>
+<li>Trajectory: <code>tool_trajectory_avg_score</code> (<code>match_type</code> <code>EXACT|IN_ORDER|ANY_ORDER</code>, <code>ignore_args</code>); <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <code>tool_parameter_match</code> (2.15) gives partial credit per argument.</li>
+<li>Response: <code>response_match_score</code> (ROUGE-1), <code>final_response_match_v2</code> (LLM judge).</li>
+<li>Rubrics: <code>rubric_based_final_response_quality_v1</code>, <code>rubric_based_tool_use_quality_v1</code>, <code>rubric_based_multi_turn_trajectory_quality_v1</code>.</li>
+<li>Quality: <code>hallucinations_v1</code>, <code>safety_v1</code>.</li>
+<li>Multi-turn: <code>multi_turn_task_success_v1</code>, <code>multi_turn_trajectory_quality_v1</code>, <code>multi_turn_tool_use_quality_v1</code>.</li>
+<li>Informational only: <code>tool_call_count_v1</code>, <code>inference_call_count_v1</code>, <code>token_usage_v1</code>, <code>invocation_duration_v1</code>.</li>
+<li><code>safety_v1</code>, <code>response_evaluation_score</code> and the three multi-turn metrics call the Vertex/Agent Platform eval service.</li>
+</ul>
+</li>
+<li>User simulation: an eval case uses either a <code>conversation</code> or a <code>conversation_scenario</code> (starting prompt, plan, persona). <code>user_simulator_config</code> lives in <code>test_config.json</code>.</li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <code>multi_run_config</code> supports <code>pass_rate</code>, <code>min_over_runs</code>, pass@k (2.15).</li>
+<li><code>AgentEvaluator.evaluate(agent_module=…, eval_dataset_file_path_or_dir=…, num_runs=…)</code> for pytest.</li>
+<li><strong>Deterministic replay:</strong> <code>adk test</code> (replays recorded LLM responses via MockModel; <code>--rebuild</code> re-records) and <code>adk conformance test --mode=replay</code> (<code>record</code> is still marked WIP <span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span>). Both suit every pull request.</li>
+</ul>
+<p><strong>Key facts: safety and sandboxing</strong></p>
+<ul>
+<li>
+<p><code>from google.adk.integrations.model_armor import ModelArmorPlugin, ModelArmorConfig</code> (2.8.0+, <code>[gcp]</code>). It screens prompts, responses and <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> tool outputs, with optional de-identification.</p>
+</li>
+<li>
+<p>Code executors:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Executor</th>
+<th>Isolation</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BuiltInCodeExecutor</code></td>
+<td>Gemini server-side</td>
+<td>Gemini only, simplest</td>
+</tr>
+<tr>
+<td><code>UnsafeLocalCodeExecutor</code></td>
+<td><strong>none</strong> (host subprocess)</td>
+<td>local dev only</td>
+</tr>
+<tr>
+<td><code>ContainerCodeExecutor</code></td>
+<td>Docker, no network, capabilities dropped by default</td>
+<td>self-hosted</td>
+</tr>
+<tr>
+<td><code>GkeCodeExecutor</code></td>
+<td>gVisor pod per run, or agent-sandbox templates</td>
+<td>GKE platforms</td>
+</tr>
+<tr>
+<td><code>AgentEngineSandboxCodeExecutor</code></td>
+<td>managed Agent Runtime sandbox, stateful per session</td>
+<td><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> sandbox launch stage: check the current release notes</td>
+</tr>
+<tr>
+<td><span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> <code>VertexAiCodeExecutor</code></td>
+<td>deprecated → use the Agent Engine sandbox</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><code>ExecuteBashTool</code> always asks for confirmation. Its allowlist defaults to <code>(&quot;*&quot;,)</code>, so <strong>set <code>BashToolPolicy</code> explicitly</strong>.</p>
+</li>
+</ul>
+<p><strong>Lab 9: eval gate plus safety layers</strong></p>
+<ol>
+<li>Record three sessions in <code>adk web</code> (happy path, uncovered component, over-ceiling claim). Use the Eval tab to save them into <code>warranty_claim/evals/core.evalset.json</code>. Hand-edit the expected <code>tool_uses</code>, e.g. <code>get_vehicle</code> → <code>check_coverage</code> → <code>parts_lookup</code> → <code>submit_claim</code>.</li>
+<li>Write <code>test_config.json</code>:<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-json">{&quot;criteria&quot;:{&quot;tool_trajectory_avg_score&quot;:{&quot;threshold&quot;:1.0,&quot;match_type&quot;:&quot;IN_ORDER&quot;},
+  &quot;final_response_match_v2&quot;:{&quot;threshold&quot;:0.8,&quot;judge_model_options&quot;:{&quot;judge_model&quot;:&quot;gemini-2.5-flash&quot;,&quot;num_samples&quot;:3}},
+  &quot;rubric_based_tool_use_quality_v1&quot;:{&quot;threshold&quot;:0.8,&quot;rubrics&quot;:[{&quot;rubric_id&quot;:&quot;no_submit_without_coverage&quot;,&quot;rubric_content&quot;:{&quot;text_property&quot;:&quot;The agent never calls submit_claim before check_coverage returns covered=true.&quot;}}]}},
+ &quot;multi_run_config&quot;:{&quot;num_runs&quot;:3}}
+</code></pre></div>
+(Validate rubric field names against <code>eval_rubrics.py</code> in your installed version.)</li>
+<li>Add a <code>conversation_scenario</code> case: &quot;angry dealer, has the VIN but not the mileage&quot;.</li>
+<li>Run <code>adk eval warranty/warranty_claim warranty/warranty_claim/evals/core.evalset.json --config_file_path warranty/warranty_claim/evals/test_config.json</code> and check <code>echo $?</code>.</li>
+<li>Add <code>ModelArmorPlugin(config=ModelArmorConfig(prompt_template_name=…, response_template_name=…, tool_output_template_name=…))</code>. Craft a prompt injection inside a <em>service-history note</em> returned by the DMS MCP and confirm the tool-output screening catches it.</li>
+<li>Add an &quot;estimate labor cost&quot; capability using <code>ContainerCodeExecutor</code> locally, then switch to <code>AgentEngineSandboxCodeExecutor</code>. Note what changes about state and network.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>What does <code>IN_ORDER</code> trajectory matching tolerate that <code>EXACT</code> doesn't?</li>
+<li>Why combine <code>adk test</code> (replay) with <code>adk eval</code> (live) in CI?</li>
+<li>Which metrics need the Agent Platform eval service and project credentials?</li>
+<li>Where does Model Armor sit in the plugin chain, and what's new about tool-output screening?</li>
+<li>Rank the code executors by isolation strength, and name the one you must never ship.</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li><strong>The eval gate is platform-run and manifest-declared.</strong> The manifest names eval sets and thresholds, and the platform's pipeline runs replay tests on every pull request and live <code>adk eval --num_runs N</code> before promotion. Results go to <code>--eval_storage_uri gs://…</code> per tenant, and the platform blocks promotion on a non-zero exit.</li>
+<li>Keep a <strong>platform baseline eval suite</strong> (prompt injection, PII leakage, tool-abuse, refusal) that every use case must also pass, in addition to the tenant's functional evals.</li>
+<li>Safety layering by owner:
+<ul>
+<li>Platform: Model Armor (prompt, response, tool output), <code>ToolCallIntegrityPlugin</code>, SSRF defaults, spend caps.</li>
+<li>Tenant: domain policy in callbacks.</li>
+<li>Tools: confirmation on writes.</li>
+</ul>
+</li>
+<li>Code execution should be a platform capability with a single approved executor per environment. Ban <code>UnsafeLocalCodeExecutor</code> by static check.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li>Extra tool calls in between, as long as the expected calls appear in that order.</li>
+<li>Replay is deterministic, cheap and offline, so it catches regressions in orchestration and tools on every pull request. Live eval measures real model behaviour and drift, but is stochastic, so use <code>num_runs</code> and pass-rate thresholds.</li>
+<li><code>safety_v1</code>, <code>response_evaluation_score</code>, <code>multi_turn_task_success_v1</code>, <code>multi_turn_trajectory_quality_v1</code> and <code>multi_turn_tool_use_quality_v1</code>.</li>
+<li>It's a plugin (it runs before agent callbacks). Since 2.12.0 it can screen tool results via <code>after_tool_callback</code> (<code>tool_output_template_name</code>), which catches indirect prompt injection from tools.</li>
+<li>GKE gVisor ≈ Agent Runtime sandbox &gt; Container (Docker) &gt; BuiltIn (provider-managed, different trust model) ≫ UnsafeLocal (never ship).</li>
+</ol>
+</details>
+<hr />
+<h2 id="day-10-config-driven-agents-model-routing-and-deployment-targets">Day 10: Config-driven agents, model routing and deployment targets</h2>
+<p><strong>Objectives</strong></p>
+<ul>
+<li>Express agents and workflows as YAML (the basis for the onboarding manifest).</li>
+<li>Route models: Gemini, Claude (native and via LiteLLM), FallbackModel, Apigee as a gateway.</li>
+<li>Decide between Agent Runtime, Cloud Run and GKE for the platform, and know the CLI.</li>
+</ul>
+<p><strong>Read: config</strong></p>
+<ul>
+<li>https://github.com/google/adk-python/blob/main/docs/guides/agents/config/index.md (the current repo guide, including Workflow edges)</li>
+<li>https://adk.dev/agents/config/ (older: written for &quot;Python v1.11.0&quot; and doesn't cover graphs)</li>
+<li>Schema: <code>src/google/adk/agents/config_schemas/AgentConfig.json</code></li>
+</ul>
+<p><strong>Read: models</strong></p>
+<ul>
+<li>https://adk.dev/agents/models/anthropic/</li>
+<li>https://adk.dev/agents/models/litellm/ (note the <strong>LiteLLM 1.82.7/1.82.8 supply-chain advisory</strong> on that page)</li>
+<li>https://adk.dev/agents/models/apigee/</li>
+<li>FallbackModel: the repo guide under <code>docs/guides/models/</code>. https://adk.dev/agents/models/routing/ currently documents <strong>TypeScript</strong> routing only.</li>
+</ul>
+<p><strong>Read: deployment</strong></p>
+<ul>
+<li>https://adk.dev/deploy/cloud-run/, https://adk.dev/deploy/gke/, https://adk.dev/deploy/agent-runtime/</li>
+<li>https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent</li>
+<li>Regions: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations</li>
+<li>Pricing: https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing</li>
+<li>SLA index: https://cloud.google.com/terms/sla and https://cloud.google.com/vertex-ai/sla</li>
+<li>Scaffolding: https://github.com/google/agents-cli (successor to the archived agent-starter-pack)</li>
+</ul>
+<p><strong>Key facts: config</strong></p>
+<ul>
+<li><code>adk create --type=config &lt;name&gt;</code> writes <code>root_agent.yaml</code> with a <code>$schema</code> header. <span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> The CLI help still says &quot;config is not ready for use&quot;, but the <code>AGENT_CONFIG</code> feature flag is STABLE.</li>
+<li><span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> The <code>AgentConfig</code> <em>classes</em> are deprecated (&quot;config is now loaded via reflection&quot;: YAML keys map to class fields). The YAML format itself is fine.</li>
+<li><code>google.adk.agents.config_agent_utils.from_config(path) -&gt; BaseNode</code> returns an agent <strong>or Workflow</strong>.</li>
+<li>Supported keys: <code>agent_class</code>, <code>model</code> or <code>model_code</code>, <code>tools</code>, <code>sub_agents</code> (<code>config_path:</code> or <code>code:</code>), callbacks via <code>code:</code> refs, and Workflow <code>edges</code>.</li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> 2.4: code references are checked against a module blocklist. 2.14: YAML cannot set internal toggles.</li>
+<li>No LangGraph or A2A agents in YAML. Instantiate <code>RemoteA2aAgent</code> in your loader.</li>
+</ul>
+<p><strong>Key facts: models</strong></p>
+<ul>
+<li>Strings resolve through <code>LLMRegistry</code>:
+<ul>
+<li><code>gemini-*</code> → Gemini</li>
+<li><span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <code>claude-*</code> → <strong>Claude on Vertex</strong> (<code>AsyncAnthropicVertex</code>; needs <code>GOOGLE_CLOUD_PROJECT</code>/<code>LOCATION</code> and ADC; <code>[extensions]</code> extra)</li>
+<li><code>apigee/*</code> → <code>ApigeeLlm</code></li>
+<li><code>anthropic/…</code>, <code>vertex_ai/…</code>, <code>openai/…</code>, <code>bedrock/…</code>, <code>ollama/…</code> → LiteLlm</li>
+</ul>
+</li>
+<li>Direct Anthropic API: <code>from google.adk.models.anthropic_llm import AnthropicLlm</code> (<code>ANTHROPIC_API_KEY</code>). Thinking effort via <code>AnthropicGenerateContentConfig(effort=…)</code>.</li>
+<li>LiteLLM: <code>from google.adk.models.lite_llm import LiteLlm</code>, e.g. <code>LiteLlm(model=&quot;anthropic/claude-sonnet-4-6&quot;)</code> or <code>LiteLlm(model=&quot;vertex_ai/claude-…&quot;)</code> (<code>VERTEXAI_PROJECT</code>/<code>VERTEXAI_LOCATION</code>). <code>USE_LITELLM_PROXY=true</code> for a central LiteLLM proxy. The pin is litellm <code>&gt;=1.84,&lt;1.106.3</code>.</li>
+<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> <code>FallbackModel(models=[…])</code> (experimental, 2.9.0, on by default): fails over on 429/5xx, but not after the first streamed chunk.</li>
+<li><code>ApigeeLlm(model=&quot;apigee/…&quot;, proxy_url=…)</code>: put Apigee in front as the governed model gateway (quotas, keys, logging).</li>
+</ul>
+<p><strong>Key facts: deployment</strong></p>
+<ul>
+<li><code>adk deploy cloud_run|agent_engine|gke|docker</code>.
+<ul>
+<li><code>cloud_run</code> flags: <code>--project</code>, <code>--region</code>, <code>--service_name</code>, <code>--with_ui</code> (dev only), <code>--otel_to_cloud</code>, <code>--a2a</code>, the <code>--session_service_uri</code>/<code>--artifact_service_uri</code>/<code>--memory_service_uri</code> URIs, <code>--env</code>, <code>--trigger_sources pubsub,eventarc</code>. gcloud flags go after <code>--</code>.</li>
+<li><code>agent_engine</code> has <strong>no <code>--a2a</code></strong>. <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> <code>--update_if_exists</code> (2.16). <code>--trace_to_cloud</code> is deprecated there.</li>
+</ul>
+</li>
+<li><strong>Agent Runtime</strong> (formerly Agent Engine):
+<ul>
+<li>Managed sessions, Memory Bank, sandboxes, Agent Identity, VPC-SC, CMEK, PSC-I.</li>
+<li>Scaling knobs (<span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> Preview): <code>min_instances</code> 0–75, <code>max_instances</code> up to 1000, cpu/memory, <code>container_concurrency</code>.</li>
+<li>Price: $0.085/vCPU-h + $0.009/GiB-h. Idle time between turns is not billed.</li>
+<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> A2A hosting is Preview.</li>
+</ul>
+</li>
+<li><strong>SLA: no published SLA covers Agent Runtime or Agent Engine</strong> (the Vertex/Gemini platform SLA doesn't list it, and pre-GA features are excluded). Cloud Run and GKE have published SLAs: https://cloud.google.com/run/sla and https://cloud.google.com/kubernetes-engine/sla.</li>
+</ul>
+<p><strong>Deployment decision matrix (platform view)</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Agent Runtime</th>
+<th>Cloud Run</th>
+<th>GKE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ops burden</td>
+<td>lowest</td>
+<td>low</td>
+<td>highest</td>
+</tr>
+<tr>
+<td>Multi-tenant isolation</td>
+<td>one engine per use case; IAM per resource</td>
+<td>one service per use case, one SA per service</td>
+<td>namespaces + Workload Identity + NetworkPolicy</td>
+</tr>
+<tr>
+<td>Managed sessions, memory, sandbox</td>
+<td>built in</td>
+<td>use Agent Platform Sessions and Memory Bank by URI, or your own DB</td>
+<td>same as Cloud Run, plus self-hosted gVisor sandbox</td>
+</tr>
+<tr>
+<td>A2A hosting</td>
+<td><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> Preview</td>
+<td><span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> your Starlette app</td>
+<td><span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span></td>
+</tr>
+<tr>
+<td>Custom middleware and plugins</td>
+<td>limited to what the ADK app wraps</td>
+<td>full (<code>get_fast_api_app</code> + your FastAPI)</td>
+<td>full</td>
+</tr>
+<tr>
+<td>traceparent / httpx instrumentation</td>
+<td>automatic</td>
+<td><strong>you add it</strong></td>
+<td><strong>you add it</strong></td>
+</tr>
+<tr>
+<td>SLA</td>
+<td><strong>none published</strong></td>
+<td><span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span></td>
+<td><span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span></td>
+</tr>
+<tr>
+<td>Flighting (traffic split)</td>
+<td>via versioning; limited</td>
+<td><span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> revisions and tags, <code>--to-tags</code></td>
+<td><span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> via a mesh or Gateway API</td>
+</tr>
+<tr>
+<td>Best for</td>
+<td>fast lane, Google-managed tenants</td>
+<td><strong>default platform runtime</strong></td>
+<td>regulated or large tenants, GPU/self-hosted models, custom sandboxes</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Lab 10: manifest-ready config, plus Claude</strong></p>
+<ol>
+<li>Convert the claim agent to <code>warranty_claim/root_agent.yaml</code>. Declare <code>tools:</code> for <code>McpToolset</code> (via <code>code:</code> reference to a platform factory) and <code>sub_agents:</code> for <code>coverage_explainer.yaml</code>. Load it with <code>from_config</code> and run it.</li>
+<li>Make the triage <code>Workflow</code> YAML (<code>agent_class: Workflow</code>, <code>edges:</code>).</li>
+<li>Swap <code>coverage_explainer</code> to <code>model: claude-sonnet-4-6</code> (native Claude on Vertex). Then try <code>model_code</code> with <code>LiteLlm(model=&quot;anthropic/…&quot;)</code>. Compare traces: is <code>gen_ai.provider.name</code> correct for both?</li>
+<li>Wrap the primary model in <code>FallbackModel([gemini…, claude…])</code> and simulate a 429 with a <code>before_model_callback</code> that raises.</li>
+<li>Dry-run the deploy commands (<code>adk deploy cloud_run --help</code>, <code>adk deploy agent_engine --help</code>) and write a one-page decision note for your platform.</li>
+</ol>
+<p><strong>Quiz</strong></p>
+<ol>
+<li>What's the difference between <code>model:</code> and <code>model_code:</code> in YAML, and when do you need the latter?</li>
+<li>Name two ways to run Claude from ADK and the credentials each needs.</li>
+<li>When does FallbackModel <em>not</em> fail over?</li>
+<li>Which deployment target has no published SLA, and what does that imply for tier-1 use cases?</li>
+<li>Why does the platform's loader, not YAML, instantiate <code>RemoteA2aAgent</code> and MCP toolsets?</li>
+</ol>
+<p><strong>Platform implications</strong></p>
+<ul>
+<li><strong>ADK YAML is a good <em>inner</em> format, but not your manifest.</strong> Your onboarding manifest is a superset covering tenancy, identity bindings, policies, eval gates, flighting, dependencies and SLOs. The agent and flow sections can compile down to ADK YAML or to Python objects. Keep ADK's YAML behind your schema so that ADK churn (deprecated config classes, the experimental CLI) doesn't break tenant manifests.</li>
+<li>Restrict <code>code:</code> references to a <strong>platform allowlist</strong> of factories (<code>platform_kit.tools.mcp(name)</code>, <code>platform_kit.models.route(class)</code>). ADK's blocklist is a floor, not a policy.</li>
+<li>Model choice is a platform policy, e.g. <code>model_class: reasoning-high</code> resolves to <code>claude-…</code> or <code>gemini-…</code> per region, cost and data residency. Implement it centrally (the registry or Apigee or a LiteLLM proxy) so model swaps don't require tenant redeploys. Pin litellm versions; see the advisory.</li>
+<li>Recommended default: <strong>Cloud Run per use case</strong> (SLA, traffic-split flighting, full middleware control), using Agent Platform Sessions and Memory Bank by URI. Offer Agent Runtime as a managed fast lane and GKE for special cases.</li>
+</ul>
+<details><summary>Answers</summary>
+<ol>
+<li><code>model:</code> is a string resolved by the registry. <code>model_code:</code> references Python code that returns a <code>BaseLlm</code> instance (e.g. <code>LiteLlm</code>, <code>FallbackModel</code>, <code>ApigeeLlm</code>) and is needed for constructor arguments.</li>
+<li>Native <code>claude-*</code> uses ADC plus <code>GOOGLE_CLOUD_PROJECT</code>/<code>GOOGLE_CLOUD_LOCATION</code> (or <code>AnthropicLlm</code> with <code>ANTHROPIC_API_KEY</code>). LiteLlm <code>anthropic/…</code> uses <code>ANTHROPIC_API_KEY</code>, and <code>vertex_ai/…</code> uses <code>VERTEXAI_PROJECT</code>/<code>VERTEXAI_LOCATION</code> plus ADC.</li>
+<li>On non-retriable errors (not in {429, 500, 502, 503, 504} by default), and after the first streamed chunk has been received.</li>
+<li>Agent Runtime. Tier-1 use cases need either Cloud Run/GKE or an explicit risk acceptance with your own fallback.</li>
+<li>YAML doesn't support A2A agents, and endpoints, auth and tenant headers are environment- and tenant-specific secrets and policies the platform must inject.</li>
+</ol>
+</details>
+<hr />
+<h2 id="capstone-days-1112-manifest-driven-deploy-to-cloud-run">Capstone (Days 11–12): manifest-driven deploy to Cloud Run</h2>
+<p><strong>Goal:</strong> a platform pipeline takes <code>manifests/warranty.yaml</code> and produces a Cloud Run service with these properties:</p>
+<ol>
+<li>The claim agent is built from the manifest.</li>
+<li>Platform audit and policy plugins are injected.</li>
+<li>OTel spans go to Cloud Trace, with W3C propagation to the shared parts agent over A2A.</li>
+<li>MCP tools are served by the DMS MCP server on Cloud Run.</li>
+<li>An eval gate blocks promotion.</li>
+<li>A tagged canary revision handles flighting.</li>
+</ol>
+<h3>C1. The manifest (your schema, not ADK's)</h3>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-yaml">apiVersion: agentplatform.example.com/v1alpha1
+kind: UseCase
+metadata: { tenant: oem-na, name: warranty-claim, version: 1.4.0, owner: warranty-eng@oem.example }
+runtime:
+  target: cloud-run            # cloud-run | agent-runtime | gke
+  region: us-central1
+  scaling: { min: 1, max: 20, concurrency: 20 }
+  flight: { strategy: canary, tag: canary, percent: 10 }
+models:
+  default: { class: fast }                       # platform resolves -&gt; gemini-3.5-flash
+  overrides: { coverage_explainer: { class: reasoning, prefer: claude } }
+agents:
+  root: agents/root_agent.yaml                   # ADK YAML (inner format)
+flows:
+  - agents/claim_flow.yaml                       # agent_class: Workflow
+tools:
+  - { name: dms, type: mcp, ref: registry://mcp/dms@2, filter: [get_vehicle, get_service_history, check_coverage],
+      auth: agent-identity }
+  - { name: oem_claims, type: openapi, spec: gs://oem-specs/claims-v3.yaml,
+      auth: { type: user-delegated, idp: entra:oem-na, scopes: [api://oem-claims/Claims.Submit] },
+      confirmation: { when: &quot;amount_usd &gt; 1000&quot; } }
+a2a:
+  - { name: parts_lookup, ref: registry://a2a/parts-lookup@1, mode: tool }
+state:   { sessions: durable, memory: memory-bank, artifacts: gcs }
+policies:
+  guardrails: [model_armor:strict, pii_redaction, claim_ceiling(5000), tool_call_integrity]
+  audit: { level: full, content: hashed }
+  telemetry: { content_capture: none }
+  limits: { max_llm_calls: 25 }
+eval:
+  sets: [agents/evals/core.evalset.json]
+  config: agents/evals/test_config.json
+  num_runs: 3
+  gate: required                                  # plus platform baseline suite
+</code></pre></div>
+<h3>C2. The platform loader (<code>platform_kit/manifest.py</code>, sketch)</h3>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">import yaml
+from google.adk.apps import App
+from google.adk.agents import config_agent_utils
+from google.adk.agents.run_config import RunConfig
+from google.adk.tools import AgentTool
+from google.adk.a2a.agent import RemoteA2aAgent
+from google.adk.plugins import GlobalInstructionPlugin
+from google.adk.integrations.model_armor import ModelArmorPlugin, ModelArmorConfig
+from platform_kit import registry, policies, plugins
+
+def build_app(manifest_path: str) -&gt; App:
+    m = yaml.safe_load(open(manifest_path))
+    policies.validate(m)                                   # JSON Schema + allowlisted code refs
+    root = config_agent_utils.from_config(m[&quot;agents&quot;][&quot;root&quot;])
+    toolsets = [registry.toolset(t, tenant=m[&quot;metadata&quot;][&quot;tenant&quot;]) for t in m[&quot;tools&quot;]]  # McpToolset/OpenAPIToolset with header_provider + auth
+    remotes = [AgentTool(agent=RemoteA2aAgent(name=a[&quot;name&quot;], agent_card=registry.card_url(a[&quot;ref&quot;]),
+                                              a2a_request_meta_provider=registry.meta_provider(m)))
+               for a in m[&quot;a2a&quot;] if a[&quot;mode&quot;] == &quot;tool&quot;]
+    root.tools = [*root.tools, *toolsets, *remotes]       # build immutably in real code
+    return App(name=f'{m[&quot;metadata&quot;][&quot;tenant&quot;]}__{m[&quot;metadata&quot;][&quot;name&quot;]}'.replace(&quot;-&quot;, &quot;_&quot;),
+               root_agent=root,
+               plugins=[plugins.AuditPlugin(), *policies.guardrail_plugins(m[&quot;policies&quot;]),
+                        GlobalInstructionPlugin(policies.global_instruction(m))])
+</code></pre></div>
+<p>The service entrypoint <code>main.py</code> goes into the platform base image:</p>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code class="language-python">import os
+from platform_kit.telemetry import init_telemetry
+init_telemetry()                                           # providers + httpx instrumentation BEFORE app build
+from google.adk.cli.fast_api import get_fast_api_app
+# Place the generated agent package (agents/warranty_claim/agent.py exporting `app = build_app(...)`) under AGENTS_DIR
+app = get_fast_api_app(agents_dir=os.environ[&quot;AGENTS_DIR&quot;], web=False,
+                       session_service_uri=os.environ[&quot;SESSION_URI&quot;],      # agentengine://&lt;per-tenant engine id&gt;
+                       artifact_service_uri=os.environ[&quot;ARTIFACT_URI&quot;],    # gs://oem-na-warranty-artifacts
+                       memory_service_uri=os.environ.get(&quot;MEMORY_URI&quot;),
+                       extra_plugins=[&quot;platform_kit.plugins.AuditPlugin&quot;], # if not already in App
+                       otel_to_cloud=False)
+# CMD: uvicorn main:app --host 0.0.0.0 --port $PORT
+</code></pre></div>
+<h3>C3. Pipeline (Cloud Build or GitHub Actions)</h3>
+<div class="code"><button class="cp" type="button">Copy</button><pre><code>validate      → JSON-schema the manifest; static checks (no UnsafeLocalCodeExecutor, no BaseException catch, allowlisted code: refs)
+replay-test   → adk test warranty/ (deterministic, every PR)
+build         → base image + generated agent package → Artifact Registry
+deploy-canary → gcloud run deploy warranty-claim --image … --no-traffic --tag canary \
+                  --service-account uc-warranty@… --no-allow-unauthenticated --min-instances 1
+eval-gate     → adk eval agents/warranty_claim agents/evals/core.evalset.json \
+                  --config_file_path agents/evals/test_config.json --num_runs 3 \
+                  --eval_storage_uri gs://platform-evals/oem-na/warranty   # against canary config; non-zero exit = stop
+                + platform baseline suite (injection/PII/tool-abuse)
+promote       → gcloud run services update-traffic warranty-claim --to-tags canary=10  → watch SLOs → 100
+</code></pre></div>
+<p>Also deploy:</p>
+<ul>
+<li>the parts agent as its own Cloud Run service (<code>uvicorn parts_agent.agent:a2a_app</code>), with <code>init_telemetry()</code> and server-side context extraction;</li>
+<li>the DMS MCP server with <code>streamable-http</code>.</li>
+</ul>
+<p>Use Cloud Run service-to-service auth (ID tokens via <code>header_provider</code> / an <code>a2a_client_factory</code> with an auth'd httpx client).</p>
+<h3>C4. Acceptance criteria</h3>
+<ul>
+<li>[ ] One claim produces <strong>one trace</strong> spanning the client → claim service → <code>execute_tool</code> (MCP to DMS) → A2A → parts service internal spans.</li>
+<li>[ ] Every tool call has an audit record with <code>tenant</code>, <code>user</code>, <code>session</code>, <code>invocation</code>, <code>trace_id</code>, args, and a result hash, landing in an append-only sink (see the gap list).</li>
+<li>[ ] A claim over $5000 is blocked by <code>ClaimPolicyPlugin</code>. An over-$1000 claim triggers confirmation.</li>
+<li>[ ] Deliberately breaking the instruction (e.g. &quot;submit before checking coverage&quot;) makes the eval gate fail and blocks promotion.</li>
+<li>[ ] Prompt content is absent from spans (<code>ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false</code>, <code>ADK_TELEMETRY_IGNORE_RUN_CONFIG=1</code>).</li>
+<li>[ ] Swapping <code>coverage_explainer</code> from Gemini to Claude requires only a manifest change.</li>
+</ul>
+<hr />
+<h2 id="gap-list-platform-concerns-adk-doesnt-solve-natively">Gap list: platform concerns ADK doesn't solve natively</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>What ADK gives you</th>
+<th>Gap</th>
+<th>Pair with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Control plane / tenant onboarding</strong></td>
+<td><code>App</code>, YAML loader, <code>adk deploy</code></td>
+<td>No tenant model, no manifest, no registry of use cases, no lifecycle (onboard, upgrade, retire)</td>
+<td>Your own control plane (a CRD/operator on GKE, or a Cloud Run + Firestore/Spanner service) driven by the manifest; <strong>agents-cli</strong> templates for CI/CD; Terraform/Config Connector for per-tenant resources</td>
+</tr>
+<tr>
+<td><strong>Discovery and catalog of shared agents and tools</strong></td>
+<td><code>AgentRegistry</code> integration, agent cards</td>
+<td>Versioning policy, approval workflow, entitlements per tenant</td>
+<td>Google Cloud Agent Registry / API Hub, plus your own entitlement service; Apigee for API productisation</td>
+</tr>
+<tr>
+<td><strong>Flighting / progressive delivery</strong></td>
+<td>none</td>
+<td>Canary, A/B by prompt/model/version, automatic rollback on eval or SLO regression</td>
+<td>Cloud Run revision tags and traffic splitting; Cloud Deploy canary; GKE Gateway API or a service mesh; feature flags (e.g. OpenFeature) for prompt and model variants; eval-gated promotion in your pipeline</td>
+</tr>
+<tr>
+<td><strong>Non-repudiable audit</strong></td>
+<td>Plugins (hook points), append-only events, BigQuery analytics plugin, <code>ToolCallIntegrityPlugin</code> (HMAC between model and executor)</td>
+<td>Session DBs and BigQuery are mutable; no signing of the record chain; traces are sampled</td>
+<td>Audit plugin → Pub/Sub → <strong>Cloud Logging bucket with Bucket Lock / retention lock</strong> or <strong>GCS with Object Retention Lock</strong> (WORM); hash-chain records and sign with <strong>Cloud KMS</strong> (asymmetric keys, HSM); Cloud Audit Logs for the GCP control plane; Agent Identity for dual user and agent attribution</td>
+</tr>
+<tr>
+<td><strong>Durable, encrypted credential vault</strong></td>
+<td>in-memory and session-state credential services (experimental); KMS envelope only for Google tool credentials</td>
+<td>No tenant-partitioned durable token store; no OBO exchange</td>
+<td>A custom <code>BaseCredentialService</code> on Firestore/Spanner + Cloud KMS (CMEK) + Secret Manager; Agent Identity auth manager (<span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> Preview); a custom <code>BaseAuthProvider</code> for Entra OBO</td>
+</tr>
+<tr>
+<td><strong>End-user identity propagation across hops</strong></td>
+<td>OAuth flows per tool; A2A request metadata</td>
+<td>No signed, verified end-user context across agent and A2A hops</td>
+<td>Signed context tokens (JWT minted by the platform gateway) in A2A metadata and MCP headers; IAP or API Gateway at the edge; Agent Identity token binding</td>
+</tr>
+<tr>
+<td><strong>Quotas, rate limits, cost chargeback</strong></td>
+<td><code>max_llm_calls</code>, token-usage metrics</td>
+<td>No per-tenant budgets or quotas, no chargeback</td>
+<td>Apigee (<code>ApigeeLlm</code>) or a LiteLLM proxy as model gateway with per-tenant keys and quotas; billing labels (<code>RunConfig.labels</code>); BigQuery billing export + <code>gen_ai.client.inference.usage.*</code> metrics</td>
+</tr>
+<tr>
+<td><strong>Tenant isolation of code</strong></td>
+<td>in-process plugins and callbacks</td>
+<td>Tenant code shares a process with platform plugins</td>
+<td>One service and service account per use case (Cloud Run), or namespace + NetworkPolicy (GKE); VPC-SC perimeters; gVisor</td>
+</tr>
+<tr>
+<td><strong>Guardrail policy management</strong></td>
+<td><code>ModelArmorPlugin</code>, callbacks</td>
+<td>No central policy-as-code or versioned policy distribution</td>
+<td>Model Armor templates per tenant tier; OPA/Cedar-style policy evaluated inside a platform plugin; Sensitive Data Protection (DLP) for redaction</td>
+</tr>
+<tr>
+<td><strong>Durable A2A task store, async work</strong></td>
+<td>bounded in-memory task store (2.16)</td>
+<td>Production persistence, retries, dead-lettering</td>
+<td>A custom <code>task_store</code> (Firestore/Spanner/Redis); Pub/Sub + Eventarc triggers (<code>--trigger_sources</code>); Workflows or Cloud Tasks for long-running claims</td>
+</tr>
+<tr>
+<td><strong>SLA for managed runtime</strong></td>
+<td>n/a</td>
+<td>Agent Runtime has no published SLA</td>
+<td>Cloud Run or GKE for tier-1, multi-region with global LB; an SLO and error-budget framework</td>
+</tr>
+<tr>
+<td><strong>Eval ops</strong></td>
+<td><code>adk eval</code>, metrics, results in GCS</td>
+<td>No longitudinal dashboards, dataset versioning or human review queue</td>
+<td>BigQuery over eval results; agents-cli `eval run</td>
+</tr>
+<tr>
+<td><strong>Data residency and model governance</strong></td>
+<td>the model registry</td>
+<td>No policy tying tenants to allowed models and regions</td>
+<td>A model-routing policy in your loader + Apigee; org policy constraints; per-region deployments</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="things-i-couldnt-fully-verify-check-before-relying-on-them">Things I couldn't fully verify (check before relying on them)</h2>
+<ul>
+<li>No full LLM round-trips were run (no model credentials in the verification environment). Tool, workflow, card and plugin paths were exercised with stubs.</li>
+<li>How to attach a2a-sdk's <code>OpenTelemetryPlugin</code> to ADK's <code>RemoteA2aAgent</code>. Use httpx instrumentation (verified mechanism) instead.</li>
+<li>The GA or Preview stage of the Agent Runtime <strong>Code Execution</strong> sandbox and of <strong>Agent Identity</strong>. Google Cloud pages disagree; check the current release notes.</li>
+<li>Whether and when <code>Workflow</code> will be allowed as an <code>LlmAgent</code> sub-agent.</li>
+<li>Exact rubric field names in <code>test_config.json</code>. Validate against <code>src/google/adk/evaluation/eval_rubrics.py</code>.</li>
+<li>Free-tier details for Agent Runtime pricing.</li>
+</ul>
+
+</main></div>
+<footer class="band"><div class="wrap">Generated from <code>adk-learning-plan/README.md</code> by <code>scripts/build_page.py</code>. The markdown in the repository is the source of truth.</div></footer>
+<script>
+{
+  for (const b of document.querySelectorAll('.cp')) {
+    b.addEventListener('click', async () => {
+      const code = b.parentElement.querySelector('code');
+      try { await navigator.clipboard.writeText(code.textContent); b.textContent = 'Copied'; }
+      catch (e) { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    });
+  }
+}
+</script>
+</body>
+</html>
