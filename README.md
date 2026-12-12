@@ -18,6 +18,8 @@ mise run test -- 1           # lesson 1, offline (no credentials needed)
 mise run web -- 1 --start    # work on lesson 1 in the ADK dev UI (needs a model: edit .env)
 ```
 
+To configure model access (Google Cloud console steps, `gcloud` commands, `.env` values), see **[SETUP.md](SETUP.md)**.
+
 Then for each lesson `N`:
 
 ```bash
