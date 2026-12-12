@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import itertools
 import json
-from typing import Any, AsyncGenerator
+from collections.abc import AsyncGenerator
+from typing import Any
 
 from google.adk.agents import LlmAgent
 from google.adk.models import BaseLlm
@@ -37,7 +38,7 @@ class ScriptedLlm(BaseLlm):
 
     async def generate_content_async(
         self, llm_request: LlmRequest, stream: bool = False
-    ) -> AsyncGenerator[LlmResponse, None]:
+    ) -> AsyncGenerator[LlmResponse]:
         self.requests.append(llm_request)
         step = self.steps.pop(0) if self.steps else say("(script finished)")
         parts = step if isinstance(step, list) else [step]
@@ -45,7 +46,10 @@ class ScriptedLlm(BaseLlm):
 
 
 def script(agent: LlmAgent, *steps: Any) -> ScriptedLlm:
-    """Replace an agent's model with a scripted one and return it (to inspect requests)."""
+    """Replace an agent's model with a scripted one and return it (to inspect requests).
+
+    Use it on a tree from a fresh `build_app()`, never on the module-level `app`, so tests don't leak into each other.
+    """
     llm = ScriptedLlm(steps=list(steps), requests=[])
     agent.model = llm
     return llm

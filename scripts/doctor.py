@@ -51,7 +51,8 @@ def main() -> None:
         print(f"  {'ok ' if adc else '!! '}     Agent Platform: project {env['GOOGLE_CLOUD_PROJECT']}"
               + ("" if adc else "  (run: gcloud auth application-default login)"))
     else:
-        print("  --      none configured: set GOOGLE_API_KEY, or GOOGLE_GENAI_USE_ENTERPRISE=true + GOOGLE_CLOUD_PROJECT")
+        print("  --      none configured: set GOOGLE_API_KEY, "
+              "or GOOGLE_GENAI_USE_ENTERPRISE=true + GOOGLE_CLOUD_PROJECT")
     if env.get("ANTHROPIC_API_KEY"):
         print("  ok      ANTHROPIC_API_KEY set (LiteLLM / direct Claude)")
 

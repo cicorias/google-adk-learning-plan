@@ -15,12 +15,12 @@ import subprocess
 import sys
 import time
 
-from _common import CAPSTONE, ROOT, parse_day, py, tree_env, tree_for
+from _common import CAPSTONE, parse_day, py, tree_env, tree_for
 
 # (name, first lesson, module/args, port, env var the desk reads)
 SERVICES = [
     ("labor", 3, ["-m", "uvicorn", "labor_api.app:app"], 8300, None),
-    ("dms", 3, ["dms_mcp/server.py", "streamable-http"], 8100, None),
+    ("dms", 3, ["-m", "dms_mcp.server", "streamable-http"], 8100, None),
     ("parts", 4, ["-m", "uvicorn", "parts_agent.agent:a2a_app"], 8200, None),
     ("oem", 7, ["-m", "uvicorn", "oem_claims.app:app"], 8400, None),
 ]

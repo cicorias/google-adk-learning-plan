@@ -10,8 +10,8 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/warranty_claim/agent.py:68` Register the tenant VIN guardrail as a before_tool_callback.
-- [ ] `agents/warranty_claim/agent.py:75` Attach the platform's default plugins (audit, policy, PII redaction, retry, global instruction).
+- [ ] `agents/warranty_claim/agent.py:86` Register the tenant VIN guardrail as a before_tool_callback.
+- [ ] `agents/warranty_claim/agent.py:93` Attach the platform's default plugins (audit, policy, PII redaction, retry, global instruction).
 - [ ] `agents/warranty_claim/callbacks.py:31` Tenant guardrail: refuse DMS calls with a malformed VIN before they reach the tool.
 - [ ] `platform_kit/plugins.py:38` Emit a "tool_call" record (tool name, args, function_call_id). Return None: observe only.
 - [ ] `platform_kit/plugins.py:42` Emit a "tool_result" record with a SHA-256 of the result (not the result itself).

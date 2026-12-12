@@ -15,17 +15,19 @@ from google.adk.events import RequestInput
 from google.adk.workflow import JoinNode
 
 from dms_mcp import data
-from warranty_claim.config import MODEL
+from warranty_claim.config import Settings
 from warranty_claim.schemas import ClaimDraft
 
 AUTO_APPROVE_MAX_MILES = 50000
 
-parse_claim = Agent(
-    name="parse_claim",
-    model=MODEL,
-    instruction="Extract the warranty claim fields from the dealer's message. Use null for missing fields.",
-    output_schema=ClaimDraft,
-)
+
+def parse_claim_agent(model: str) -> Agent:
+    return Agent(
+        name="parse_claim",
+        model=model,
+        instruction="Extract the warranty claim fields from the dealer's message. Use null for missing fields.",
+        output_schema=ClaimDraft,
+    )
 
 
 def enrich(node_input: ClaimDraft) -> Event:
@@ -85,14 +87,21 @@ def handle_review(node_input: Any) -> Event:
     return Event(route="approved" if text.strip().lower().startswith("approve") else "rejected")
 
 
-root_agent = Workflow(
-    name="claim_flow",
-    description="Adjudicates a warranty claim: parse, enrich, parallel checks, then approve, deny or ask an adjuster.",
-    edges=[
-        # TODO(lab 2): Wire the graph: START -> parse -> enrich -> fan out to both checks -> join -> decide, then routes.
-        ("START", parse_claim, enrich),
-    ],
-)
+def build_app(settings: Settings | None = None) -> App:
+    """Build a fresh claim_flow App (resumable, so a paused adjuster review survives restarts)."""
+    settings = settings or Settings()
+    parse_claim = parse_claim_agent(settings.model)
+    root_agent = Workflow(
+        name="claim_flow",
+        description=("Adjudicates a warranty claim: parse, enrich, parallel checks, then approve, deny or ask "
+                     "an adjuster."),
+        edges=[
+            # TODO(lab 2): Wire the graph: START -> parse -> enrich -> fan out to both checks -> join -> decide, then routes.
+            ("START", parse_claim, enrich),
+        ],
+    )
+    return App(name="claim_flow", root_agent=root_agent, resumability_config=ResumabilityConfig(is_resumable=True))
 
-app = App(name="claim_flow", root_agent=root_agent,
-          resumability_config=ResumabilityConfig(is_resumable=True))
+
+app = build_app()
+root_agent = app.root_agent

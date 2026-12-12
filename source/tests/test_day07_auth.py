@@ -28,13 +28,17 @@ def test_oauth2_from_env_off_without_client(monkeypatch):
 
 
 def test_claims_api_toolset_replaces_local_submit(monkeypatch):
+    from warranty_claim import agent as desk
     from warranty_claim import tools
+    from warranty_claim.config import Settings
 
     monkeypatch.setenv("OEM_CLAIMS_OAUTH_CLIENT_ID", "client-123")
     monkeypatch.setenv("OEM_CLAIMS_AUTHORIZE_URL", "https://idp.example.com/authorize")
     monkeypatch.setenv("OEM_CLAIMS_TOKEN_URL", "https://idp.example.com/token")
-    toolset = tools.claims_api_toolset()
+    toolset = tools.claims_api_toolset(Settings())
     assert toolset is not None and type(toolset).__name__ == "OpenAPIToolset"
+    names = {getattr(t, "name", None) for t in desk.build_app().root_agent.tools}
+    assert "submit_claim" not in names, "the OEM API replaces the local submit tool"
 
 
 def test_id_token_provider_is_silent_without_service_account():
@@ -49,7 +53,8 @@ async def test_entra_obo_exchanges_user_assertion():
         seen["body"] = request.content.decode()
         return httpx.Response(200, json={"access_token": "downstream-token", "token_type": "Bearer"})
 
-    provider = auth.EntraOboAuthProvider("cid", "secret", http=httpx.AsyncClient(transport=httpx.MockTransport(handler)))
+    http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = auth.EntraOboAuthProvider("cid", "secret", http=http)
     scheme = auth.EntraOboScheme(tenant="t-1", scopes=["api://claims/.default"])
     ctx = SimpleNamespace(state={"temp:user_assertion": "user-jwt"})
     cred = await provider.get_auth_credential(AuthConfig(auth_scheme=scheme), ctx)

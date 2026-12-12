@@ -17,7 +17,8 @@ tools:
   - name: AgentTool
     args:
       agent: {config_path: coverage_explainer.yaml}
-  - name: warranty_claim.tools.submit_claim_tool
+  - name: warranty_claim.tools.submit_claim_from_config
+    args: {source: yaml}
 before_agent_callbacks:
   - name: warranty_claim.callbacks.seed_state
 after_agent_callbacks:

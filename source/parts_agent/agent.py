@@ -9,6 +9,11 @@ import os
 
 from google.adk import Agent
 from google.adk.a2a.utils.agent_to_a2a import to_a2a
+# @lab 8 keep
+from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
+
+from platform_kit.telemetry import init_telemetry
+# @end
 
 PARTS = {
     "P0730": [{"part_no": "TCM-4471", "desc": "Transmission control module", "price_usd": 812.00}],
@@ -45,10 +50,6 @@ a2a_app = to_a2a(root_agent, host=os.getenv("PUBLIC_HOST", "127.0.0.1"),
 # @end
 
 # @lab 8 Join incoming traces: to_a2a returns plain Starlette, so add OpenTelemetry ASGI middleware.
-from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
-
-from platform_kit.telemetry import init_telemetry
-
 init_telemetry("parts-agent")
 a2a_app = OpenTelemetryMiddleware(a2a_app)
 # @end

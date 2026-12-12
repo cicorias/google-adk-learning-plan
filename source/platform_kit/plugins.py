@@ -70,7 +70,8 @@ class ClaimPolicyPlugin(BasePlugin):
 
     async def before_tool_callback(self, *, tool, tool_args, tool_context):
         # @lab 6 Block submit_claim when amount_usd > self.ceiling by returning an error dict (short-circuits).
-        if tool.name in {"submit_claim", "submit_warranty_claim"} and float(tool_args.get("amount_usd", 0)) > self.ceiling:
+        submitting = tool.name in {"submit_claim", "submit_warranty_claim"}
+        if submitting and float(tool_args.get("amount_usd", 0)) > self.ceiling:
             return {"error": f"Policy: claims over ${self.ceiling:,.0f} need adjuster review.", "blocked": True}
         # @end
         return None

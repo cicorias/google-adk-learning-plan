@@ -10,10 +10,10 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/claim_flow/agent.py:58` Create a JoinNode named "checks" that waits for coverage_check and fraud_signals.
-- [ ] `agents/claim_flow/agent.py:63` Return Event(route="DENY" | "AUTO" | "REVIEW", output=...) from coverage, fraud score and mileage.
-- [ ] `agents/claim_flow/agent.py:79` Pause for a human adjuster with RequestInput; their reply becomes handle_review's node_input.
-- [ ] `agents/claim_flow/agent.py:92` Wire the graph: START -> parse -> enrich -> fan out to both checks -> join -> decide, then routes.
+- [ ] `agents/claim_flow/agent.py:60` Create a JoinNode named "checks" that waits for coverage_check and fraud_signals.
+- [ ] `agents/claim_flow/agent.py:65` Return Event(route="DENY" | "AUTO" | "REVIEW", output=...) from coverage, fraud score and mileage.
+- [ ] `agents/claim_flow/agent.py:81` Pause for a human adjuster with RequestInput; their reply becomes handle_review's node_input.
+- [ ] `agents/claim_flow/agent.py:99` Wire the graph: START -> parse -> enrich -> fan out to both checks -> join -> decide, then routes.
 
 ## Commands
 

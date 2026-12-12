@@ -58,7 +58,8 @@ class ClaimPolicyPlugin(BasePlugin):
         self.ceiling = float(ceiling_usd if ceiling_usd is not None else os.getenv("CLAIM_CEILING_USD", "5000"))
 
     async def before_tool_callback(self, *, tool, tool_args, tool_context):
-        if tool.name in {"submit_claim", "submit_warranty_claim"} and float(tool_args.get("amount_usd", 0)) > self.ceiling:
+        submitting = tool.name in {"submit_claim", "submit_warranty_claim"}
+        if submitting and float(tool_args.get("amount_usd", 0)) > self.ceiling:
             return {"error": f"Policy: claims over ${self.ceiling:,.0f} need adjuster review.", "blocked": True}
         return None
 

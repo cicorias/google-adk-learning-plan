@@ -10,12 +10,12 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/warranty_claim/agent.py:58` If an OEM OAuth client is configured, submit through the OEM claims API instead of the local tool.
-- [ ] `agents/warranty_claim/tools.py:32` Service-to-service identity: send a Google ID token for the DMS audience when calling it over HTTP.
-- [ ] `agents/warranty_claim/tools.py:74` When an OEM OAuth client is configured, submit through the OEM claims API as the dealer (3-legged OAuth).
-- [ ] `platform_kit/auth.py:33` Build an OAuth2 authorization-code scheme (Entra endpoints if <PREFIX>_ENTRA_TENANT is set) and an OAUTH2 AuthCredential.
-- [ ] `platform_kit/auth.py:46` Fetch (and cache ~50 min) an ID token for `audience` with google.oauth2.id_token.fetch_id_token.
-- [ ] `platform_kit/auth.py:76` POST the OBO grant (jwt-bearer, requested_token_use=on_behalf_of) and return an HTTP bearer credential.
+- [ ] `agents/warranty_claim/agent.py:78` If an OEM OAuth client is configured, submit through the OEM claims API instead of the local tool.
+- [ ] `agents/warranty_claim/tools.py:34` Service-to-service identity: send a Google ID token for the DMS audience when calling it over HTTP.
+- [ ] `agents/warranty_claim/tools.py:82` When an OEM OAuth client is configured, submit through the OEM claims API as the dealer (3-legged OAuth).
+- [ ] `platform_kit/auth.py:34` Build an OAuth2 authorization-code scheme (Entra endpoints if <PREFIX>_ENTRA_TENANT is set) and an OAUTH2 AuthCredential.
+- [ ] `platform_kit/auth.py:47` Fetch (and cache ~50 min) an ID token for `audience` with google.oauth2.id_token.fetch_id_token.
+- [ ] `platform_kit/auth.py:77` POST the OBO grant (jwt-bearer, requested_token_use=on_behalf_of) and return an HTTP bearer credential.
 
 ## Commands
 

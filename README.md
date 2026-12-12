@@ -29,7 +29,8 @@ mise run web -- N --start    # try it
 mise run diff -- N           # compare with the reference solution
 ```
 
-`mise tasks` lists everything. Task arguments go after `--`.
+`mise tasks` lists everything. Task arguments go after `--`. `mise run lint` runs ruff, and `mise run ci` runs
+everything CI does (labs in sync, lint, every tree's offline tests).
 
 ## The running sample
 

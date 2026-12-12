@@ -10,7 +10,7 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/warranty_claim/agent.py:20` Create claim_intake: a single_turn agent that extracts a ClaimDraft (output_schema) into state["claim_draft"].
+- [ ] `agents/warranty_claim/agent.py:39` Return a single_turn agent that extracts a ClaimDraft (output_schema) into state["claim_draft"].
 
 ## Commands
 

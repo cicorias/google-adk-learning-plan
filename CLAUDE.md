@@ -9,7 +9,9 @@
   - `# @lab N keep`: given as-is in the start.
   - Markers can't be nested. JSON files are registered in `source/.labs.toml`.
 - Lessons are 1–10; the capstone is 11. Every lesson's tests live in `source/tests/test_dayNN_*.py`. They use the scripted model in `tests/fakes.py`, so they must pass offline.
-- **Before finishing a change, run `mise run ci`.** It checks that labs are in sync, that every lesson's solution passes, and that every start passes the earlier lessons' tests.
+- **Before finishing a change, run `mise run ci`.** It checks that labs are in sync, runs ruff (`mise run lint`), checks that every lesson's solution passes, and checks that every start passes the earlier lessons' tests.
+- **Agent modules:** build agents in factories (`build_app(settings)`) and export only `app` and `root_agent`, which ADK's loaders need. Read configuration through `warranty_claim.config.Settings`, never through module-level `os.getenv`. Tests build their own tree with `build_app()`.
+- **Imports:** keep `source/` imports in ruff's order (stdlib, third-party, first-party, then relative). Put a lesson's imports inside `@lab N keep` blocks. The generator sorts each tree's imports, and lint fails on anything else (unused imports, line length 120).
 - Tooling is mise + uv only. Each mise task is a stdlib-only, cross-platform `scripts/*.py` run with `uv run`.
 - Target `google-adk` 2.16.x on Python 3.14: `pyproject.toml` allows `>=2.16.0,<2.17` so that package mirrors that lag PyPI still resolve, and `uv.lock` pins 2.16.1. Check ADK APIs against the installed source in `.venv/lib/python3.14/site-packages/google/adk/` and the `adk-docs` MCP server, not memory. Record surprising behaviour in `TIPS.md`, with how it was verified.
 - `uv.lock` must resolve from `https://pypi.org/simple`. On a machine whose uv config points at a mirror, uv re-locks against the mirror and rewrites `uv.lock`: don't commit that.

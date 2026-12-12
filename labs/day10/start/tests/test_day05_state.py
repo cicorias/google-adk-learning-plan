@@ -10,8 +10,9 @@ SUBMIT = dict(vin="SAMPLE00000000001", component="transmission", amount_usd=812.
 
 
 async def _submit_once():
-    script(desk.root_agent, call("submit_claim", **SUBMIT), say("Submitted."))
-    runner = InMemoryRunner(app=desk.app)
+    app = desk.build_app()
+    script(app.root_agent, call("submit_claim", **SUBMIT), say("Submitted."))
+    runner = InMemoryRunner(app=app)
     events, sid = await run_turn(runner, "submit it")
     session = await runner.session_service.get_session(app_name=runner.app_name, user_id="dealer-1",
                                                        session_id=sid)
@@ -44,5 +45,5 @@ async def test_submitted_claim_is_searchable_in_memory():
 
 
 def test_app_compacts_events():
-    cfg = desk.app.events_compaction_config
+    cfg = desk.build_app().events_compaction_config
     assert cfg is not None and cfg.compaction_interval >= 2

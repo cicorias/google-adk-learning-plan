@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import os
+from typing import Any
 
 from google.adk.models import BaseLlm
 
@@ -20,9 +21,13 @@ def _one(spec: str) -> str | BaseLlm:
     return spec
 
 
-def resolve_model(model_class: str) -> str | BaseLlm:
-    """Return a model string or BaseLlm for a model class such as "fast" or "reasoning"."""
-    fast = os.getenv("MODEL_FAST") or os.getenv("WARRANTY_MODEL") or DEFAULTS["fast"]
+def resolve_model(model_class: str, default: str | None = None) -> str | BaseLlm:
+    """Return a model string or BaseLlm for a model class such as "fast" or "reasoning".
+
+    Platform variables (MODEL_FAST, MODEL_REASONING) win over the use case's own `default`, so the platform can
+    reroute every tenant without a code change.
+    """
+    fast = os.getenv("MODEL_FAST") or default or os.getenv("WARRANTY_MODEL") or DEFAULTS["fast"]
     spec = os.getenv(f"MODEL_{model_class.upper()}") or fast
     chosen = _one(spec)
     # TODO(lab 10): If MODEL_FALLBACK is set, return FallbackModel(models=[chosen, *fallbacks]).
@@ -35,6 +40,12 @@ def litellm_from_config(model: str = "anthropic/claude-sonnet-4-6") -> BaseLlm:
     return LiteLlm(model=model)
 
 
-# Ready-made model objects for YAML `model_code:` references. ADK imports these by dotted name; it does not call them.
-FAST = resolve_model("fast")
-REASONING = resolve_model("reasoning")
+# YAML `model_code: {name: platform_kit.models.FAST}` looks the name up with getattr() and does not call it.
+# A module __getattr__ (PEP 562) resolves it at lookup time, so nothing reads the environment at import.
+_MODEL_CLASSES = {"FAST": "fast", "REASONING": "reasoning"}
+
+
+def __getattr__(name: str) -> Any:
+    if name in _MODEL_CLASSES:
+        return resolve_model(_MODEL_CLASSES[name])
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

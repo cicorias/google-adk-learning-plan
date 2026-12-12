@@ -90,7 +90,7 @@ def step_infra(s: dict) -> None:
 
 
 def step_build(s: dict) -> None:
-    registry = s["state"].get("registry") or raise_(f"run `infra` first")
+    registry = s["state"].get("registry") or raise_("run `infra` first")
     tag = time.strftime("%Y%m%d-%H%M%S")
     image = f"{registry}/platform:{tag}"
     with tempfile.TemporaryDirectory() as ctx:  # build context = tree + the uv project files

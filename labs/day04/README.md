@@ -10,10 +10,10 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/warranty_claim/agent.py:40` Tell the model to use the shared parts agent.
-- [ ] `agents/warranty_claim/agent.py:48` Add the remote parts-lookup agent (A2A) as a tool.
-- [ ] `agents/warranty_claim/remote.py:16` Return tenant_id, user_id and session_id as A2A request metadata.
-- [ ] `agents/warranty_claim/remote.py:22` Build a RemoteA2aAgent from the parts agent's card URL and wrap it in AgentTool.
+- [ ] `agents/warranty_claim/agent.py:29` Tell the model to use the shared parts agent.
+- [ ] `agents/warranty_claim/agent.py:68` Add the remote parts-lookup agent (A2A) as a tool.
+- [ ] `agents/warranty_claim/remote.py:20` Return tenant_id, user_id and session_id as A2A request metadata.
+- [ ] `agents/warranty_claim/remote.py:26` Build a RemoteA2aAgent from settings.parts_agent_url's card and wrap it in AgentTool.
 - [ ] `parts_agent/agent.py:38` Expose root_agent over A2A with to_a2a(). The port only goes into the card, so it must match uvicorn's.
 
 ## Commands

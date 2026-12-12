@@ -13,14 +13,15 @@ import json
 import os
 import threading
 from pathlib import Path
-from typing import Sequence
+from collections.abc import Sequence
 
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor, SpanExporter, SpanExportResult
 
-_lock = threading.Lock()
-_done = False
+_export_lock = threading.Lock()
+_init_lock = threading.Lock()
+_initialized = False   # OTel providers are process-wide by design, so "already set up" is process state too
 
 
 class JsonlSpanExporter(SpanExporter):
@@ -31,7 +32,7 @@ class JsonlSpanExporter(SpanExporter):
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     def export(self, spans: Sequence[ReadableSpan]) -> SpanExportResult:
-        with _lock, self.path.open("a", encoding="utf-8") as f:
+        with _export_lock, self.path.open("a", encoding="utf-8") as f:
             for s in spans:
                 ctx = s.get_span_context()
                 f.write(json.dumps({
@@ -51,11 +52,16 @@ class JsonlSpanExporter(SpanExporter):
 
 
 def init_telemetry(service_name: str) -> None:
-    """Idempotent. Sets global providers, W3C propagation and outbound httpx instrumentation."""
-    global _done
-    if _done:
-        return
-    _done = True
+    """Idempotent and thread-safe. Sets global providers, W3C propagation and outbound httpx instrumentation."""
+    global _initialized
+    with _init_lock:
+        if _initialized:
+            return
+        _setup(service_name)
+        _initialized = True
+
+
+def _setup(service_name: str) -> None:
     # Prompts and tool payloads stay out of spans unless explicitly allowed (platform policy).
     os.environ.setdefault("ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS", "false")
     os.environ.setdefault("OTEL_SERVICE_NAME", service_name)

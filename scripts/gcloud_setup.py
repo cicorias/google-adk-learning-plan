@@ -51,8 +51,8 @@ def update_env(project: str) -> None:
     want = {"GOOGLE_CLOUD_PROJECT": project, "GOOGLE_GENAI_USE_ENTERPRISE": "true"}
     lines = path.read_text(encoding="utf-8").splitlines()
     for key, value in want.items():
-        live = [i for i, l in enumerate(lines) if re.match(rf"\s*(?:export\s+)?{key}\s*=", l)]
-        commented = [i for i, l in enumerate(lines) if re.match(rf"\s*#\s*(?:export\s+)?{key}\s*=", l)]
+        live = [i for i, line in enumerate(lines) if re.match(rf"\s*(?:export\s+)?{key}\s*=", line)]
+        commented = [i for i, line in enumerate(lines) if re.match(rf"\s*#\s*(?:export\s+)?{key}\s*=", line)]
         if live:  # set every live line (the last one wins when .env is loaded)
             for i in live:
                 lines[i] = f"{key}={value}"

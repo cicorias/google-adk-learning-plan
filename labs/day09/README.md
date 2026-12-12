@@ -10,10 +10,10 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/warranty_claim/agent.py:40` Add a labor estimator that computes totals with a code executor (Gemini's built-in sandbox).
-- [ ] `agents/warranty_claim/agent.py:51` Tell the model to compute totals with labor_estimator.
-- [ ] `agents/warranty_claim/agent.py:63` Add labor_estimator as an AgentTool.
-- [ ] `platform_kit/plugins.py:98` When MODEL_ARMOR_PROMPT_TEMPLATE is set, add Model Armor screening for prompts, responses and tool output.
+- [ ] `agents/warranty_claim/agent.py:39` Tell the model to compute totals with labor_estimator.
+- [ ] `agents/warranty_claim/agent.py:66` Add a labor estimator that computes totals with a code executor (Gemini's built-in sandbox).
+- [ ] `agents/warranty_claim/agent.py:83` Add labor_estimator as an AgentTool.
+- [ ] `platform_kit/plugins.py:99` When MODEL_ARMOR_PROMPT_TEMPLATE is set, add Model Armor screening for prompts, responses and tool output.
 
 ## Commands
 

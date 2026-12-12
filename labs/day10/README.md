@@ -11,13 +11,13 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 ## Tasks (TODOs in `start/`)
 
 - [ ] `agents/claim_flow_yaml/root_agent.yaml:7` Declare the chain START -> parse -> enrich -> [checks in parallel] -> join -> decide.
-- [ ] `agents/warranty_claim/agent.py:12` Resolve models through platform model classes ("fast", "reasoning") instead of a hard-coded name.
-- [ ] `agents/warranty_claim/tools.py:87` Factories for YAML agents: `tools: [{name: warranty_claim.tools.dms_from_config}]`.
+- [ ] `agents/warranty_claim/agent.py:81` Resolve models through platform model classes ("fast", "reasoning"), with settings.model as default.
+- [ ] `agents/warranty_claim/tools.py:95` Factories for YAML agents: `tools: [{name: warranty_claim.tools.dms_from_config, args: {...}}]`.
 - [ ] `agents/warranty_claim_yaml/claim_intake.yaml:7` Reference the ClaimDraft pydantic model as the output schema and store it in claim_draft.
 - [ ] `agents/warranty_claim_yaml/coverage_explainer.yaml:3` Use the platform's "reasoning" model class (set MODEL_REASONING=claude-sonnet-4-6 to route to Claude).
 - [ ] `agents/warranty_claim_yaml/root_agent.yaml:17` Reference the DMS and labor toolset factories (a factory is only called when args: is present).
-- [ ] `platform_kit/models.py:19` "litellm:<provider/model>" -> LiteLlm(model=...); anything else stays a registry string (gemini-*, claude-*, apigee/*).
-- [ ] `platform_kit/models.py:28` If MODEL_FALLBACK is set, return FallbackModel(models=[chosen, *fallbacks]).
+- [ ] `platform_kit/models.py:20` "litellm:<provider/model>" -> LiteLlm(model=...); anything else stays a registry string (gemini-*, claude-*, apigee/*).
+- [ ] `platform_kit/models.py:33` If MODEL_FALLBACK is set, return FallbackModel(models=[chosen, *fallbacks]).
 
 ## Commands
 

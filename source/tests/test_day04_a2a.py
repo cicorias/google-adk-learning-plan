@@ -9,6 +9,7 @@ import httpx
 from google.adk.tools import AgentTool
 from parts_agent import agent as parts
 from warranty_claim import remote
+from warranty_claim.config import Settings
 
 
 async def test_parts_agent_serves_an_agent_card():
@@ -25,12 +26,12 @@ async def test_parts_agent_serves_an_agent_card():
 
 
 def test_parts_tool_wraps_remote_agent():
-    tool = remote.parts_lookup_tool()
+    tool = remote.parts_lookup_tool(Settings(tenant="oem-test"))
     assert isinstance(tool, AgentTool)
     assert tool.agent.name == "parts_lookup"
 
 
 def test_tenant_metadata_forwards_identity():
     ctx = SimpleNamespace(user_id="dealer-7", session=SimpleNamespace(id="s-1"))
-    meta = remote.tenant_metadata(ctx, None)
-    assert meta["user_id"] == "dealer-7" and meta["session_id"] == "s-1" and meta["tenant_id"]
+    meta = remote.tenant_metadata(ctx, None, tenant="oem-test")
+    assert meta == {"tenant_id": "oem-test", "user_id": "dealer-7", "session_id": "s-1"}

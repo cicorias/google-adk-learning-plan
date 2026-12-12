@@ -1,28 +1,35 @@
 # @file 3
 """Mock DMS exposed as an MCP server.
 
-    python dms_mcp/server.py                     # stdio (spawned by McpToolset)
-    python dms_mcp/server.py streamable-http     # http://127.0.0.1:8100/mcp (shared service)
+    python -m dms_mcp.server                     # stdio (spawned by McpToolset), from the tree root
+    python -m dms_mcp.server streamable-http     # http://127.0.0.1:8100/mcp (shared service)
 """
 from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # allow `python dms_mcp/server.py`
+# @lab 3-7 keep
+from contextlib import nullcontext
+# @end
+# @lab 8 keep
+from contextlib import contextmanager
+# @end
 
 from mcp.server.mcpserver import Context, MCPServer  # mcp>=2 (on 1.x: from mcp.server.fastmcp import FastMCP)
+# @lab 8 keep
+from opentelemetry import propagate, trace
+# @end
 
 from dms_mcp import data
 
 mcp = MCPServer("dms", instructions="Fictitious dealer management system: vehicles, repair orders, coverage.")
 
+# @lab 3-7 keep
+def _traced(ctx: Context | None, name: str):
+    """No tracing yet: lesson 8 joins the caller's trace here."""
+    return nullcontext()
+# @end
 # @lab 8 Join the caller's trace: ADK puts W3C trace context in the MCP request `_meta`, not HTTP headers.
-from contextlib import contextmanager
-
-from opentelemetry import propagate, trace
-
 _tracer = trace.get_tracer("dms_mcp")
 
 
@@ -36,11 +43,10 @@ def _traced(ctx: Context | None, name: str):
                                        kind=trace.SpanKind.SERVER):
         yield
 # @stub
-#| from contextlib import nullcontext as _nullcontext
+#| def _traced(ctx: Context | None, name: str):  # TODO: extract trace context from ctx.request_context.meta
+#|     from contextlib import nullcontext
 #|
-#|
-#| def _traced(ctx, name):  # TODO: extract the trace context from ctx.request_context.meta and open a span
-#|     return _nullcontext()
+#|     return nullcontext()
 # @end
 
 
