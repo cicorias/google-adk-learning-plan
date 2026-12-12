@@ -18,7 +18,8 @@ tools:
     args: {source: yaml}
   - name: warranty_claim.tools.labor_from_config
     args: {source: yaml}
-  - name: warranty_claim.tools.submit_claim_tool
+  - name: warranty_claim.tools.submit_claim_from_config
+    args: {source: yaml}
   - name: AgentTool
     args:
       agent: {config_path: coverage_explainer.yaml}

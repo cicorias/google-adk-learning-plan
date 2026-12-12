@@ -1,35 +1,23 @@
-"""Warranty desk: the conversational entry point dealers use to file warranty claims."""
+"""Warranty desk: the conversational entry point dealers use to file warranty claims.
+
+`build_app(settings)` builds a fresh agent tree every time it is called. ADK's loaders (`adk web`, `adk run`,
+`adk api_server`, `adk eval`, Agent Runtime) look for the module-level names `app` and `root_agent`, so this
+module exports exactly those two, built once with settings from the environment. Everything else is built
+inside the factory: tests call `build_app()` for an isolated tree instead of changing a shared one.
+"""
 from __future__ import annotations
 
 from google.adk import Agent
 from google.adk.apps import App
+from google.adk.models import BaseLlm
 from google.adk.tools import AgentTool
 
-from .schemas import ClaimDraft
-from .config import MODEL
-
-REASONING_MODEL = MODEL
-from .tools import dms_toolset, labor_toolset, submit_claim_tool
+from .config import Settings
 from .remote import parts_lookup_tool
+from .schemas import ClaimDraft
+from .tools import dms_toolset, labor_toolset, submit_claim_tool
 
-coverage_explainer = Agent(
-    name="coverage_explainer",
-    model=REASONING_MODEL,
-    description="Explains warranty coverage terms (powertrain, basic, emissions) in plain language.",
-    instruction=("Explain warranty coverage plainly and briefly. Never promise that a claim will be approved; "
-                 "approval depends on the coverage check and OEM review."),
-)
-
-claim_intake = Agent(
-    name="claim_intake",
-    model=MODEL,
-    mode="single_turn",
-    description="Extracts VIN, mileage, component, symptom and DTC codes from a dealer's message.",
-    instruction="Extract the claim fields from the message. Use null for anything that is not stated.",
-    output_schema=ClaimDraft,
-    output_key="claim_draft",
-)
-
+Model = str | BaseLlm
 
 INSTRUCTION_PARTS = [
     "You help dealership service advisors file warranty claims for vehicles.",
@@ -42,22 +30,56 @@ INSTRUCTION_PARTS = [
 ]
 
 
-def build_tools() -> list:
+def coverage_explainer_agent(model: Model) -> Agent:
+    return Agent(
+        name="coverage_explainer",
+        model=model,
+        description="Explains warranty coverage terms (powertrain, basic, emissions) in plain language.",
+        instruction=("Explain warranty coverage plainly and briefly. Never promise that a claim will be approved; "
+                     "approval depends on the coverage check and OEM review."),
+    )
+
+
+def claim_intake_agent(model: Model) -> Agent:
+    return Agent(
+        name="claim_intake",
+        model=model,
+        mode="single_turn",
+        description="Extracts VIN, mileage, component, symptom and DTC codes from a dealer's message.",
+        instruction="Extract the claim fields from the message. Use null for anything that is not stated.",
+        output_schema=ClaimDraft,
+        output_key="claim_draft",
+    )
+
+
+
+
+def build_app(settings: Settings | None = None) -> App:
+    """Build a fresh warranty desk App. `settings` defaults to Settings() (read from the environment)."""
+    settings = settings or Settings()
+    model: Model = settings.model
+    reasoning_model: Model = settings.model
+
+    coverage_explainer = coverage_explainer_agent(reasoning_model)
     tools: list = []
-    tools += [dms_toolset(), labor_toolset(), submit_claim_tool, AgentTool(agent=coverage_explainer)]
+    tools += [dms_toolset(settings), labor_toolset(settings), submit_claim_tool(settings),
+              AgentTool(agent=coverage_explainer)]
     # TODO(lab 4): Add the remote parts-lookup agent (A2A) as a tool.
-    return tools
+
+    root_agent = Agent(
+        name="warranty_desk",
+        model=model,
+        instruction="\n".join(INSTRUCTION_PARTS),
+        tools=tools,
+        sub_agents=[claim_intake_agent(model)],
+    )
+
+    return App(
+        name="warranty_claim",
+        root_agent=root_agent,
+    )
 
 
-root_agent = Agent(
-    name="warranty_desk",
-    model=MODEL,
-    instruction="\n".join(INSTRUCTION_PARTS),
-    tools=build_tools(),
-    sub_agents=[claim_intake],
-)
-
-app = App(
-    name="warranty_claim",
-    root_agent=root_agent,
-)
+# The ADK loader contract: module-level `app` (preferred) and `root_agent` (adk eval looks for this one).
+app = build_app()
+root_agent = app.root_agent

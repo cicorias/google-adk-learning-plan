@@ -10,12 +10,12 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `dms_mcp/server.py:20` Join the caller's trace: ADK puts W3C trace context in the MCP request `_meta`, not HTTP headers.
-- [ ] `dms_mcp/server.py:54` Initialise telemetry for the shared HTTP service.
-- [ ] `parts_agent/agent.py:42` Join incoming traces: to_a2a returns plain Starlette, so add OpenTelemetry ASGI middleware.
+- [ ] `dms_mcp/server.py:19` Join the caller's trace: ADK puts W3C trace context in the MCP request `_meta`, not HTTP headers.
+- [ ] `dms_mcp/server.py:52` Initialise telemetry for the shared HTTP service.
+- [ ] `parts_agent/agent.py:45` Join incoming traces: to_a2a returns plain Starlette, so add OpenTelemetry ASGI middleware.
 - [ ] `platform_kit/plugins.py:34` Stamp the current trace_id/span_id so audit records join to traces.
-- [ ] `platform_kit/telemetry.py:82` Local default: add OTelHooks with a SimpleSpanProcessor(JsonlSpanExporter(TRACE_FILE)).
-- [ ] `platform_kit/telemetry.py:86` Instrument httpx so outbound A2A/OpenAPI/MCP-HTTP calls carry W3C traceparent (ADK only does this on Agent Runtime).
+- [ ] `platform_kit/telemetry.py:88` Local default: add OTelHooks with a SimpleSpanProcessor(JsonlSpanExporter(TRACE_FILE)).
+- [ ] `platform_kit/telemetry.py:92` Instrument httpx so outbound A2A/OpenAPI/MCP-HTTP calls carry W3C traceparent (ADK only does this on Agent Runtime).
 
 ## Commands
 

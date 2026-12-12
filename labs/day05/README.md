@@ -10,13 +10,13 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/warranty_claim/agent.py:44` Mention dealer context and memory.
-- [ ] `agents/warranty_claim/agent.py:53` Add preload_memory (recall past claims) and load_artifacts (read saved claim files).
-- [ ] `agents/warranty_claim/agent.py:63` Register the state-seeding and memory callbacks.
-- [ ] `agents/warranty_claim/agent.py:69` Compact long conversations: summarize every 5 invocations, keep 1 overlapping.
-- [ ] `agents/warranty_claim/callbacks.py:13` Seed user:dealer_id (per dealer user) and app:labor_rate_usd (shared across the app) if missing.
-- [ ] `agents/warranty_claim/callbacks.py:19` When last_claim_id changes, call add_session_to_memory() once for that claim.
-- [ ] `agents/warranty_claim/tools.py:53` Number claims per dealer user (user: state), remember the last claim, and save a JSON artifact.
+- [ ] `agents/warranty_claim/agent.py:33` Mention dealer context and memory.
+- [ ] `agents/warranty_claim/agent.py:73` Add preload_memory (recall past claims) and load_artifacts (read saved claim files).
+- [ ] `agents/warranty_claim/agent.py:81` Register the state-seeding and memory callbacks.
+- [ ] `agents/warranty_claim/agent.py:87` Compact long conversations: summarize every 5 invocations, keep 1 overlapping.
+- [ ] `agents/warranty_claim/callbacks.py:11` Seed user:dealer_id (per dealer user) and app:labor_rate_usd (shared across the app) if missing.
+- [ ] `agents/warranty_claim/callbacks.py:17` When last_claim_id changes, call add_session_to_memory() once for that claim.
+- [ ] `agents/warranty_claim/tools.py:55` Number claims per dealer user (user: state), remember the last claim, and save a JSON artifact.
 
 ## Commands
 

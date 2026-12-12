@@ -101,6 +101,14 @@ def adk() -> list[str]:
     return ["uv", "run", "--no-sync", "adk"]
 
 
+def ruff() -> list[str]:
+    """ruff from the dev group, always with the repo's config (also for trees rendered into a temp dir)."""
+    return ["uv", "run", "--no-sync", "ruff"]
+
+
+RUFF_CONFIG = ["--config", str(ROOT / "pyproject.toml")]
+
+
 def die(msg: str, code: int = 1) -> None:
     print(msg, file=sys.stderr)
     raise SystemExit(code)

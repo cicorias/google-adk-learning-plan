@@ -10,13 +10,13 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/warranty_claim/agent.py:36` Tell the model how to use the DMS, labor-time and submit tools.
-- [ ] `agents/warranty_claim/agent.py:43` Add the DMS MCP toolset, the labor OpenAPI toolset, submit_claim_tool and AgentTool(coverage_explainer).
-- [ ] `agents/warranty_claim/agent.py:52` claim_intake stays a sub-agent; coverage_explainer moved to tools (AgentTool).
-- [ ] `agents/warranty_claim/tools.py:22` Connect to the DMS MCP server (stdio by default, Streamable HTTP when config.DMS_MCP_URL is set).
+- [ ] `agents/warranty_claim/agent.py:25` Tell the model how to use the DMS, labor-time and submit tools.
+- [ ] `agents/warranty_claim/agent.py:62` Add the DMS MCP toolset, the labor OpenAPI toolset, submit_claim_tool and AgentTool(coverage_explainer).
+- [ ] `agents/warranty_claim/agent.py:69` claim_intake stays a sub-agent; coverage_explainer moved to tools (AgentTool).
+- [ ] `agents/warranty_claim/tools.py:22` Connect to the DMS MCP server (stdio by default, Streamable HTTP when settings.dms_mcp_url is set).
 - [ ] `agents/warranty_claim/tools.py:32` Build an OpenAPIToolset from labor_api/openapi.yaml. Local URLs need allow_private_network_access.
 - [ ] `agents/warranty_claim/tools.py:45` Number claims from session state ("claim_seq") and build claim_id like WC-0001.
-- [ ] `agents/warranty_claim/tools.py:52` Require confirmation when the amount is above config.CONFIRM_ABOVE_USD.
+- [ ] `agents/warranty_claim/tools.py:55` Require confirmation when the amount is above the threshold.
 
 ## Commands
 

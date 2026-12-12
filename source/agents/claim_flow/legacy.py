@@ -14,16 +14,17 @@ with warnings.catch_warnings():
     warnings.simplefilter("ignore", DeprecationWarning)
     from google.adk.agents import ParallelAgent, SequentialAgent
 
-from warranty_claim.config import MODEL
+from warranty_claim.config import Settings
 
 
-def build_legacy_pipeline() -> SequentialAgent:
-    parse = Agent(name="legacy_parse", model=MODEL, instruction="Extract claim fields.", output_key="draft")
-    coverage = Agent(name="legacy_coverage", model=MODEL, instruction="Assess coverage for {draft}.",
+def build_legacy_pipeline(settings: Settings | None = None) -> SequentialAgent:
+    model = (settings or Settings()).model
+    parse = Agent(name="legacy_parse", model=model, instruction="Extract claim fields.", output_key="draft")
+    coverage = Agent(name="legacy_coverage", model=model, instruction="Assess coverage for {draft}.",
                      output_key="coverage")
-    fraud = Agent(name="legacy_fraud", model=MODEL, instruction="List fraud signals for {draft}.",
+    fraud = Agent(name="legacy_fraud", model=model, instruction="List fraud signals for {draft}.",
                   output_key="fraud")
-    decide = Agent(name="legacy_decide", model=MODEL,
+    decide = Agent(name="legacy_decide", model=model,
                    instruction="Given {coverage} and {fraud}, say APPROVE, DENY or REVIEW with one reason.")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)

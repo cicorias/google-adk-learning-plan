@@ -17,6 +17,9 @@ Markers (line comments, `#` syntax) inside source/ files:
 
 Files that can't hold comments (JSON) are registered in source/.labs.toml.
 In lesson N's start, blocks from lesson N become `# TODO(lab N): hint` plus the stub.
+
+Removing blocks can leave a lesson's imports out of order (or two `from x import` lines that belong together),
+so every generated tree gets ruff's import sorting (`ruff check --select I --fix`) as a last step.
 """
 from __future__ import annotations
 
@@ -24,13 +27,14 @@ import argparse
 import filecmp
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from _common import CAPSTONE, DAYS, LABS, ROOT, SOLUTION, SOURCE, lab_dir_name
+from _common import CAPSTONE, DAYS, LABS, RUFF_CONFIG, SOLUTION, SOURCE, lab_dir_name, ruff
 
 TEXT_SUFFIXES = {".py", ".yaml", ".yml", ".toml", ".txt", ".tf", ".cfg", ".ini", ".sh", ".env", ".example", ".md", ""}
 SKIP_DIRS = {"__pycache__", ".pytest_cache", ".adk", ".traces", ".terraform", "node_modules", ".venv"}
@@ -222,13 +226,24 @@ def generate(dest_root: Path, solution_dest: Path | None = None) -> dict[int, tu
     (dest_root / "README.md").write_text(labs_index(out), encoding="utf-8")
     if solution_dest is not None:
         write_tree(solution_dest, out[CAPSTONE][1])
+    sort_imports([dest_root] + ([solution_dest] if solution_dest is not None else []))
     return out
 
 
+def sort_imports(paths: list[Path]) -> None:
+    """Apply ruff's isort fixes to generated trees, so every lesson's imports are sorted as ruff expects."""
+    cmd = [*ruff(), "check", *RUFF_CONFIG, "--select", "I", "--fix-only", "--quiet", *map(str, paths)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise SystemExit(f"ruff import sorting failed (run `uv sync`?):\n{proc.stderr or proc.stdout}")
+
+
 def labs_index(out: dict[int, tuple[Rendered, Rendered]]) -> str:
-    rows = "\n".join(
-        f"| [{'Capstone' if d == CAPSTONE else f'Day {d}'}]({lab_dir_name(d)}/README.md) | {LESSONS[d][0]} | {len(s.todos)} |"
-        for d, (s, _) in out.items())
+    def label(d: int) -> str:
+        return "Capstone" if d == CAPSTONE else f"Day {d}"
+
+    rows = "\n".join(f"| [{label(d)}]({lab_dir_name(d)}/README.md) | {LESSONS[d][0]} | {len(s.todos)} |"
+                     for d, (s, _) in out.items())
     return f"""# Labs
 
 Each lesson has a `start/` (work here) and a `solution/` (the reference answer). Everything in this folder is

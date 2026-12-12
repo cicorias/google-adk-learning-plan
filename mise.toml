@@ -75,9 +75,13 @@ run = "uv run scripts/evals.py"
 description = "Print the latest local trace as a tree: -- [--all|--trace ID|--clear]"
 run = "uv run scripts/traces.py"
 
+[tasks.lint]
+description = "ruff: scripts/, solution/ and every lesson tree (imports only in starts): -- [--fix]"
+run = "uv run scripts/lint.py"
+
 [tasks.ci]
-description = "What CI runs: labs in sync + every tree's offline tests"
-run = ["uv run scripts/labs.py check", "uv run scripts/test.py all"]
+description = "What CI runs: labs in sync + lint + every tree's offline tests"
+run = ["uv run scripts/labs.py check", "uv run scripts/lint.py", "uv run scripts/test.py all"]
 
 # ------------------------------------------------------------------------------------------------ capstone deploy
 [tasks."deploy:validate"]

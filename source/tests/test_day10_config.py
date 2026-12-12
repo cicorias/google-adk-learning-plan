@@ -47,6 +47,19 @@ def test_model_routing(monkeypatch):
     assert isinstance(resolve_model("fast"), FallbackModel)
 
 
+def test_platform_model_class_overrides_the_use_case_default(monkeypatch):
+    from platform_kit import models
+    from warranty_claim import agent as desk
+    from warranty_claim.config import Settings
+
+    monkeypatch.delenv("MODEL_FALLBACK", raising=False)
+    monkeypatch.delenv("MODEL_FAST", raising=False)
+    assert models.resolve_model("fast", default="gemini-use-case") == "gemini-use-case"
+    monkeypatch.setenv("MODEL_FAST", "gemini-platform")
+    assert desk.build_app(Settings(model="gemini-use-case")).root_agent.model == "gemini-platform"
+    assert models.FAST == "gemini-platform", "FAST is resolved when looked up, not at import"
+
+
 def test_native_claude_string_resolves_to_claude_class():
     from google.adk.models import Claude, LLMRegistry
 

@@ -15,7 +15,8 @@ tools:
     args:
       agent: {config_path: claim_intake.yaml}
   # TODO(lab 10): Reference the DMS and labor toolset factories (a factory is only called when args: is present).
-  - name: warranty_claim.tools.submit_claim_tool
+  - name: warranty_claim.tools.submit_claim_from_config
+    args: {source: yaml}
   - name: AgentTool
     args:
       agent: {config_path: coverage_explainer.yaml}

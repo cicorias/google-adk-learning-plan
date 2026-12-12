@@ -8,6 +8,9 @@ import os
 
 from google.adk import Agent
 from google.adk.a2a.utils.agent_to_a2a import to_a2a
+from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
+
+from platform_kit.telemetry import init_telemetry
 
 PARTS = {
     "P0730": [{"part_no": "TCM-4471", "desc": "Transmission control module", "price_usd": 812.00}],
@@ -38,10 +41,6 @@ PORT = int(os.getenv("PORT", "8200"))
 # On Cloud Run set PUBLIC_HOST=<service host>, PUBLIC_PORT=443, PUBLIC_PROTOCOL=https.
 a2a_app = to_a2a(root_agent, host=os.getenv("PUBLIC_HOST", "127.0.0.1"),
                  port=int(os.getenv("PUBLIC_PORT", str(PORT))), protocol=os.getenv("PUBLIC_PROTOCOL", "http"))
-
-from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
-
-from platform_kit.telemetry import init_telemetry
 
 init_telemetry("parts-agent")
 a2a_app = OpenTelemetryMiddleware(a2a_app)

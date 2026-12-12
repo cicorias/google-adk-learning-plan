@@ -1,25 +1,20 @@
 """Mock DMS exposed as an MCP server.
 
-    python dms_mcp/server.py                     # stdio (spawned by McpToolset)
-    python dms_mcp/server.py streamable-http     # http://127.0.0.1:8100/mcp (shared service)
+    python -m dms_mcp.server                     # stdio (spawned by McpToolset), from the tree root
+    python -m dms_mcp.server streamable-http     # http://127.0.0.1:8100/mcp (shared service)
 """
 from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # allow `python dms_mcp/server.py`
+from contextlib import contextmanager
 
 from mcp.server.mcpserver import Context, MCPServer  # mcp>=2 (on 1.x: from mcp.server.fastmcp import FastMCP)
+from opentelemetry import propagate, trace
 
 from dms_mcp import data
 
 mcp = MCPServer("dms", instructions="Fictitious dealer management system: vehicles, repair orders, coverage.")
-
-from contextlib import contextmanager
-
-from opentelemetry import propagate, trace
 
 _tracer = trace.get_tracer("dms_mcp")
 

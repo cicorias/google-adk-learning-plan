@@ -21,9 +21,9 @@ for p in (str(TREE), str(TREE / "agents")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-HOST = os.getenv("HOST", "0.0.0.0" if os.getenv("K_SERVICE") else "127.0.0.1")
-PORT = int(os.getenv("PORT", "8000"))
-MANIFEST = os.getenv("MANIFEST", str(TREE / "usecases" / "warranty-claim" / "manifest.yaml"))
+
+def _manifest_path() -> str:
+    return os.getenv("MANIFEST", str(TREE / "usecases" / "warranty-claim" / "manifest.yaml"))
 
 
 def claim_app():
@@ -32,7 +32,8 @@ def claim_app():
     from platform_kit.telemetry import init_telemetry
 
     init_telemetry(os.getenv("OTEL_SERVICE_NAME", "warranty-claim"))
-    manifest, _ = load_manifest(MANIFEST)
+    manifest_path = _manifest_path()
+    manifest, _ = load_manifest(manifest_path)
 
     # get_fast_api_app serves every package in agents_dir, so give it a dir with exactly one: the use case,
     # named after the tenant-qualified app name (folder name == App.name).
@@ -43,7 +44,7 @@ def claim_app():
     (pkg / "__init__.py").write_text("from . import agent  # noqa: F401\n")
     (pkg / "agent.py").write_text(
         "from platform_kit.manifest import build_app\n"
-        f"app = build_app({MANIFEST!r})\n")
+        f"app = build_app({manifest_path!r})\n")
     # @stub
     #| agents_dir = Path(tempfile.mkdtemp(prefix="agents-"))
     # @end
@@ -64,19 +65,21 @@ def main() -> None:
     import uvicorn
 
     service = (sys.argv[1] if len(sys.argv) > 1 else os.getenv("SERVICE", "claim")).lower()
+    host = os.getenv("HOST", "0.0.0.0" if os.getenv("K_SERVICE") else "127.0.0.1")
+    port = int(os.getenv("PORT", "8000"))
     if service == "claim":
-        uvicorn.run(claim_app(), host=HOST, port=PORT)
+        uvicorn.run(claim_app(), host=host, port=port)
     elif service == "parts":
-        uvicorn.run("parts_agent.agent:a2a_app", host=HOST, port=PORT)
+        uvicorn.run("parts_agent.agent:a2a_app", host=host, port=port)
     elif service == "dms":
-        os.environ.setdefault("HOST", HOST)
+        os.environ.setdefault("HOST", host)
         sys.argv = ["dms", "streamable-http"]
         from dms_mcp.server import main as dms_main
         dms_main()
     elif service == "labor":
-        uvicorn.run("labor_api.app:app", host=HOST, port=PORT)
+        uvicorn.run("labor_api.app:app", host=host, port=port)
     elif service == "oem":
-        uvicorn.run("oem_claims.app:app", host=HOST, port=PORT)
+        uvicorn.run("oem_claims.app:app", host=host, port=port)
     else:
         raise SystemExit(f"unknown SERVICE {service!r}")
 

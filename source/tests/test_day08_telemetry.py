@@ -24,9 +24,10 @@ async def test_turn_produces_agent_and_tool_spans_with_trace_ids_in_audit(caplog
     trace_file.unlink(missing_ok=True)
     init_telemetry("warranty-claim-test")
     caplog.set_level(logging.INFO, logger=AUDIT_LOGGER)
-    script(desk.root_agent, call("submit_claim", vin="SAMPLE00000000001", component="transmission",
-                                 amount_usd=500.0, labor_opcode="TR-210"), say("Done."))
-    await run_turn(InMemoryRunner(app=desk.app), "submit")
+    app = desk.build_app()
+    script(app.root_agent, call("submit_claim", vin="SAMPLE00000000001", component="transmission",
+                                amount_usd=500.0, labor_opcode="TR-210"), say("Done."))
+    await run_turn(InMemoryRunner(app=app), "submit")
 
     spans = _spans(trace_file)
     names = {s["name"] for s in spans}

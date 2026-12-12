@@ -8,6 +8,7 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
   "google-adk[mcp,a2a,eval,extensions,otel,gcp,db]>=2.16.0,<2.17",
   "opentelemetry-instrumentation-asgi",
+  "pydantic-settings>=2.10",
   "pyyaml>=6",
 ]
 
@@ -15,6 +16,7 @@ dependencies = [
 dev = [
   "pytest>=8",
   "pytest-asyncio>=1",
+  "ruff>=0.17,<0.18",
 ]
 
 [tool.uv]
@@ -26,4 +28,22 @@ asyncio_default_fixture_loop_scope = "function"
 filterwarnings = [
   "ignore::DeprecationWarning",
   "ignore::UserWarning",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = ["source"]   # annotated lesson source: markers make it invalid for any single lesson
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/build_page.py" = ["E501"]   # inline HTML/CSS template
+
+[tool.ruff.lint.isort]
+# Explicit, so generated trees sort the same wherever they are written (labs:check renders into a temp dir).
+known-first-party = [
+  "_common", "claim_flow", "dms_mcp", "fakes", "labor_api", "oem_claims", "parts_agent", "platform_kit",
+  "services", "warranty_claim",
 ]

@@ -82,8 +82,8 @@ def build() -> str:
     nav = "".join(f'<a href="#{html.escape(i)}">{html.escape(short_label(t))}</a>' for i, t in toc)
     rows = "".join(
         f'<li><span class="dn">{d}</span><span class="dt">{html.escape(t)}</span>'
-        f'<span class="dl">{html.escape(l)}</span></li>'
-        for d, t, l in DAYS
+        f'<span class="dl">{html.escape(label)}</span></li>'
+        for d, t, label in DAYS
     )
     return TEMPLATE.format(intro=intro_html, nav=nav, rows=rows, body=body)
 

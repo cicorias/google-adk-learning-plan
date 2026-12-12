@@ -31,7 +31,7 @@ def test_eval_config_gates_trajectory_in_order():
 
 
 def test_labor_estimator_uses_sandboxed_executor():
-    est = find_agent(desk.root_agent, "labor_estimator")
+    est = find_agent(desk.build_app().root_agent, "labor_estimator")
     assert isinstance(est.code_executor, BuiltInCodeExecutor)
     assert not isinstance(est.code_executor, UnsafeLocalCodeExecutor)
 

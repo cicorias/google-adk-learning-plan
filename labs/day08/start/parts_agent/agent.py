@@ -8,6 +8,9 @@ import os
 
 from google.adk import Agent
 from google.adk.a2a.utils.agent_to_a2a import to_a2a
+from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
+
+from platform_kit.telemetry import init_telemetry
 
 PARTS = {
     "P0730": [{"part_no": "TCM-4471", "desc": "Transmission control module", "price_usd": 812.00}],

@@ -6,9 +6,11 @@ from fastapi import FastAPI, HTTPException
 app = FastAPI(title="Labor Times API (fictitious)")
 
 OPERATIONS = [
-    {"opcode": "TR-210", "component": "transmission", "description": "Replace transmission control module", "hours": 1.8},
+    {"opcode": "TR-210", "component": "transmission", "description": "Replace transmission control module",
+     "hours": 1.8},
     {"opcode": "TR-450", "component": "transmission", "description": "Replace transmission assembly", "hours": 7.5},
-    {"opcode": "EM-110", "component": "catalytic converter", "description": "Replace catalytic converter", "hours": 2.1},
+    {"opcode": "EM-110", "component": "catalytic converter", "description": "Replace catalytic converter",
+     "hours": 2.1},
     {"opcode": "EL-030", "component": "infotainment", "description": "Reflash infotainment head unit", "hours": 0.6},
 ]
 
