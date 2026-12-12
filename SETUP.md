@@ -17,7 +17,16 @@ Go to [console.cloud.google.com](https://console.cloud.google.com).
 
 ### 2. gcloud
 
-`mise install` provides `gcloud`. Replace `YOUR_PROJECT_ID`:
+`mise install` provides `gcloud`. One task runs every step below and also fills in `.env` (step 3):
+
+```bash
+mise run setup:gcloud                          # prompts for the project ID
+mise run setup:gcloud -- --project YOUR_PROJECT_ID
+```
+
+It picks the project from `--project`, then `GOOGLE_CLOUD_PROJECT` (environment or `.env`), then gcloud's configured project, and asks you to confirm it when run in a terminal. It skips logins that are still valid; `--force-login` redoes them, and `--no-env` leaves `.env` alone.
+
+To run the steps yourself instead, replace `YOUR_PROJECT_ID`:
 
 ```bash
 gcloud auth login

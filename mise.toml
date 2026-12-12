@@ -22,6 +22,10 @@ run = ["mise install", "uv run scripts/bootstrap.py"]
 description = "Re-run agents-cli setup only (e.g. -- --agent cursor)"
 run = "uv run scripts/bootstrap.py --skills-only"
 
+[tasks."setup:gcloud"]
+description = "Vertex via ADC: login, project, billing check, enable API, ADC + quota project, .env: -- [--project ID]"
+run = "uv run scripts/gcloud_setup.py"
+
 [tasks.doctor]
 description = "Check tools and model credentials"
 run = "uv run scripts/doctor.py"
