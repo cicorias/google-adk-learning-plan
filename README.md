@@ -61,7 +61,7 @@ All names, VINs, part numbers and endpoints are fictitious sample data.
 
 ## Versions and currency
 
-Verified on **2026-12-10** against `google-adk` **2.16.1**, https://adk.dev and [google/adk-python](https://github.com/google/adk-python). ADK changes quickly: 2.0 replaced workflow agents with graph `Workflow`s, and Agent Engine was renamed Agent Runtime. Items marked Preview or Deprecated in the plan, and its "Things I couldn't fully verify" section, are the first to recheck.
+Verified on **2026-12-10** against `google-adk` **2.16.1**, [adk.dev](https://adk.dev) and [google/adk-python](https://github.com/google/adk-python). ADK changes quickly: 2.0 replaced workflow agents with graph `Workflow`s, and Agent Engine was renamed Agent Runtime. Items marked Preview or Deprecated in the plan, and its "Things I couldn't fully verify" section, are the first to recheck.
 
 ## License
 

@@ -4,7 +4,7 @@
 **Running sample:** automotive warranty claim creation.
 **Time:** 10 working days of 2–3 hrs each, plus a 2-day capstone that can be squeezed into 1.
 
-**Verified against:** `google-adk` **2.16.1** (PyPI, released 2026-12-09), installed and read at source level; https://adk.dev; https://github.com/google/adk-python (CHANGELOG.md on `main`); Google Cloud docs. Checked on **2026-12-10**. Code marked ✅ was executed against 2.16.1 (tool and function paths, without a live LLM call). Everything else was checked against source signatures.
+**Verified against:** `google-adk` **2.16.1** (PyPI, released 2026-12-09), installed and read at source level; [adk.dev](https://adk.dev); [github.com/google/adk-python](https://github.com/google/adk-python) (CHANGELOG.md on `main`); Google Cloud docs. Checked on **2026-12-10**. Code marked ✅ was executed against 2.16.1 (tool and function paths, without a live LLM call). Everything else was checked against source signatures.
 
 Status markers used in this plan:
 - 🟡 **Preview / experimental**
@@ -19,7 +19,7 @@ Much published ADK material, including most blog posts and the 1.x tutorials, is
 
 | Change | Since | Impact |
 |---|---|---|
-| **ADK 2.0**: agents run as nodes in a graph engine. `BaseAgent` subclasses `BaseNode`. Events gain `node_info`/`output`. | 2.0.0 (2026-05-19) | Every "how ADK runs" mental model from 1.x needs updating. https://adk.dev/2.0/adk-python/ |
+| **ADK 2.0**: agents run as nodes in a graph engine. `BaseAgent` subclasses `BaseNode`. Events gain `node_info`/`output`. | 2.0.0 (2026-05-19) | Every "how ADK runs" mental model from 1.x needs updating. [adk.dev/2.0/adk-python/](https://adk.dev/2.0/adk-python/) |
 | 🔴 `SequentialAgent` / `ParallelAgent` / `LoopAgent` are **deprecated** in favour of **`google.adk.Workflow`** (graph workflows, GA). | Workflow GA in 2.0; deprecation flagged in README in 2.13.0 | Learn `Workflow` first. Learn the old agents only to read existing code. Caveat: a `Workflow` **cannot yet be an `LlmAgent` sub-agent**. |
 | `Context` unifies `CallbackContext` and `ToolContext`; both names are now aliases of `google.adk.agents.Context`. | 2.x | A single context type in tools, callbacks and nodes. |
 | 🔴 `Runner(plugins=…)` is deprecated → use `App(plugins=…)` + `Runner(app=…)`. `App` graduated from experimental. | 2.14.0 | `App` is the unit your platform wraps. |
@@ -76,12 +76,12 @@ tests/                       offline tests per lesson
 - Understand delegation: `transfer_to_agent` (LLM-driven handoff) versus 🆕 `mode='task'|'single_turn'` sub-agents exposed as tools.
 
 **Read**
-- https://adk.dev/get-started/ (quickstart)
-- https://adk.dev/agents/llm-agents/
-- https://adk.dev/agents/multi-agents/
-- https://adk.dev/workflows/collaboration/: 🆕 agent `mode` (`chat` / `task` / `single_turn`), `finish_task`
-- https://adk.dev/apps/: the `App` container
-- https://adk.dev/2.0/adk-python/: the 2.0 breaking changes. Read it now, even though it is short.
+- [adk.dev/get-started/](https://adk.dev/get-started/) (quickstart)
+- [adk.dev/agents/llm-agents/](https://adk.dev/agents/llm-agents/)
+- [adk.dev/agents/multi-agents/](https://adk.dev/agents/multi-agents/)
+- [adk.dev/workflows/collaboration/](https://adk.dev/workflows/collaboration/): 🆕 agent `mode` (`chat` / `task` / `single_turn`), `finish_task`
+- [adk.dev/apps/](https://adk.dev/apps/): the `App` container
+- [adk.dev/2.0/adk-python/](https://adk.dev/2.0/adk-python/): the 2.0 breaking changes. Read it now, even though it is short.
 
 **Key facts (verified)**
 - Imports: `from google.adk import Agent, Context, Event, Runner, Workflow`. Note that `from google.adk import START` raises ImportError; use the string `"START"` or `google.adk.workflow.START`.
@@ -161,11 +161,11 @@ Then:
 - Write a custom node, or a custom agent, and know when to.
 
 **Read**
-- https://adk.dev/graphs/ (overview), plus `graphs/routes/`, `graphs/data-handling/`, `graphs/human-input/`, `graphs/retry/`
-- https://adk.dev/graphs/dynamic/: `@node` with `ctx.run_node(...)` for code-driven loops
-- https://adk.dev/agents/workflow-agents/: 🔴 now labelled "Deprecated: use graph-based workflows"
-- https://adk.dev/agents/custom-agents/: carries a "superseded since ADK 2.0" banner
-- https://github.com/google/adk-python/blob/main/CHANGELOG.md: 🆕 2.16.0 **breaking change**: `Workflow.retry_config` is frozen, and a child's policy *replaces* the parent's
+- [adk.dev/graphs/](https://adk.dev/graphs/) (overview), plus `graphs/routes/`, `graphs/data-handling/`, `graphs/human-input/`, `graphs/retry/`
+- [adk.dev/graphs/dynamic/](https://adk.dev/graphs/dynamic/): `@node` with `ctx.run_node(...)` for code-driven loops
+- [adk.dev/agents/workflow-agents/](https://adk.dev/agents/workflow-agents/): 🔴 now labelled "Deprecated: use graph-based workflows"
+- [adk.dev/agents/custom-agents/](https://adk.dev/agents/custom-agents/): carries a "superseded since ADK 2.0" banner
+- [github.com/google/adk-python/blob/main/CHANGELOG.md](https://github.com/google/adk-python/blob/main/CHANGELOG.md): 🆕 2.16.0 **breaking change**: `Workflow.retry_config` is frozen, and a child's policy *replaces* the parent's
 
 **Key facts**
 - `from google.adk.workflow import START, node, Node, FunctionNode, JoinNode, BaseNode, Edge, DEFAULT_ROUTE, RetryConfig, NodeTimeoutError`.
@@ -240,12 +240,12 @@ Extensions:
 - `AgentTool` versus `sub_agents`.
 
 **Read**
-- https://adk.dev/tools-custom/ and https://adk.dev/tools-custom/function-tools/
-- https://adk.dev/tools-custom/confirmation/
-- https://adk.dev/tools-custom/openapi-tools/
-- https://adk.dev/tools-custom/mcp-tools/ and https://adk.dev/mcp/
-- https://adk.dev/tools-custom/mcp-tools/agent-as-server/ (`to_mcp_server`, 2.5.0+)
-- Samples: https://github.com/google/adk-python/tree/main/contributing/samples (`mcp/`, `hitl/`)
+- [adk.dev/tools-custom/](https://adk.dev/tools-custom/) and [adk.dev/tools-custom/function-tools/](https://adk.dev/tools-custom/function-tools/)
+- [adk.dev/tools-custom/confirmation/](https://adk.dev/tools-custom/confirmation/)
+- [adk.dev/tools-custom/openapi-tools/](https://adk.dev/tools-custom/openapi-tools/)
+- [adk.dev/tools-custom/mcp-tools/](https://adk.dev/tools-custom/mcp-tools/) and [adk.dev/mcp/](https://adk.dev/mcp/)
+- [adk.dev/tools-custom/mcp-tools/agent-as-server/](https://adk.dev/tools-custom/mcp-tools/agent-as-server/) (`to_mcp_server`, 2.5.0+)
+- Samples: [github.com/google/adk-python/tree/main/contributing/samples](https://github.com/google/adk-python/tree/main/contributing/samples) (`mcp/`, `hitl/`)
 
 **Key facts**
 - `Context` is injected into any parameter typed `Context`/`ToolContext`/`CallbackContext` (or named `tool_context`), and is hidden from the schema.
@@ -345,10 +345,10 @@ Also:
 - Understand the protocol version, auth, task store and trace-propagation gaps.
 
 **Read**
-- https://adk.dev/a2a/ and https://adk.dev/a2a/intro/
-- https://adk.dev/a2a/quickstart-exposing/ and https://adk.dev/a2a/quickstart-consuming/
+- [adk.dev/a2a/](https://adk.dev/a2a/) and [adk.dev/a2a/intro/](https://adk.dev/a2a/intro/)
+- [adk.dev/a2a/quickstart-exposing/](https://adk.dev/a2a/quickstart-exposing/) and [adk.dev/a2a/quickstart-consuming/](https://adk.dev/a2a/quickstart-consuming/)
 - Samples: `contributing/samples/a2a/` (`a2a_basic`, `a2a_auth`, `a2a_human_in_loop`, `a2a_state_forwarding`)
-- A2A protocol: https://a2a-protocol.org
+- A2A protocol: [a2a-protocol.org](https://a2a-protocol.org)
 
 **Key facts**
 - 🆕 **Stable since 2.14.0**. a2a-sdk `>=0.3.4,<2`; with 1.x the generated card advertises **protocol 1.0** at `/.well-known/agent-card.json`. The docs' sample card still shows 0.2.6, which is out of date.
@@ -430,12 +430,12 @@ Then:
 - Use long-term memory (Memory Bank, RAG, SQLite) and versioned artifacts.
 
 **Read**
-- https://adk.dev/sessions/, https://adk.dev/sessions/session/, https://adk.dev/sessions/state/
-- https://adk.dev/sessions/session/rewind/, and the migration notes under https://adk.dev/sessions/session/migrate/
-- https://adk.dev/sessions/memory/
-- https://adk.dev/artifacts/
-- https://adk.dev/context/compaction/ and https://adk.dev/context/caching/
-- https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank
+- [adk.dev/sessions/](https://adk.dev/sessions/), [adk.dev/sessions/session/](https://adk.dev/sessions/session/), [adk.dev/sessions/state/](https://adk.dev/sessions/state/)
+- [adk.dev/sessions/session/rewind/](https://adk.dev/sessions/session/rewind/), and the migration notes under [adk.dev/sessions/session/migrate/](https://adk.dev/sessions/session/migrate/)
+- [adk.dev/sessions/memory/](https://adk.dev/sessions/memory/)
+- [adk.dev/artifacts/](https://adk.dev/artifacts/)
+- [adk.dev/context/compaction/](https://adk.dev/context/compaction/) and [adk.dev/context/caching/](https://adk.dev/context/caching/)
+- [docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions) and [docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank)
 
 **Key facts**
 - Session services:
@@ -493,9 +493,9 @@ Then:
 - Know the built-in plugins and `RunConfig` knobs.
 
 **Read**
-- https://adk.dev/callbacks/, https://adk.dev/callbacks/types-of-callbacks/, https://adk.dev/callbacks/design-patterns-and-best-practices/
-- https://adk.dev/plugins/ and https://adk.dev/plugins/reflect-and-retry/
-- https://adk.dev/runtime/runconfig/
+- [adk.dev/callbacks/](https://adk.dev/callbacks/), [adk.dev/callbacks/types-of-callbacks/](https://adk.dev/callbacks/types-of-callbacks/), [adk.dev/callbacks/design-patterns-and-best-practices/](https://adk.dev/callbacks/design-patterns-and-best-practices/)
+- [adk.dev/plugins/](https://adk.dev/plugins/) and [adk.dev/plugins/reflect-and-retry/](https://adk.dev/plugins/reflect-and-retry/)
+- [adk.dev/runtime/runconfig/](https://adk.dev/runtime/runconfig/)
 
 **Key facts**
 - Agent callbacks: `before/after_agent`, `before/after_model`, `on_model_error`, `before/after_tool`, `on_tool_error`.
@@ -580,12 +580,12 @@ Exercises:
 - Map Microsoft Entra ID into GCP and into downstream APIs.
 
 **Read**
-- https://adk.dev/tools-custom/authentication/
-- https://adk.dev/safety/ (Agent-Auth versus User-Auth section)
-- 🟡 https://adk.dev/integrations/agent-identity/ (ADK integration, **Preview**)
-- https://docs.cloud.google.com/iam/docs/agent-identity-overview and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity
-- https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds (Azure/Entra → GCP)
-- https://docs.cloud.google.com/iam/docs/workforce-sign-in-microsoft-entra-id
+- [adk.dev/tools-custom/authentication/](https://adk.dev/tools-custom/authentication/)
+- [adk.dev/safety/](https://adk.dev/safety/) (Agent-Auth versus User-Auth section)
+- 🟡 [adk.dev/integrations/agent-identity/](https://adk.dev/integrations/agent-identity/) (ADK integration, **Preview**)
+- [docs.cloud.google.com/iam/docs/agent-identity-overview](https://docs.cloud.google.com/iam/docs/agent-identity-overview) and [docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity)
+- [docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds) (Azure/Entra → GCP)
+- [docs.cloud.google.com/iam/docs/workforce-sign-in-microsoft-entra-id](https://docs.cloud.google.com/iam/docs/workforce-sign-in-microsoft-entra-id)
 
 **Key facts**
 - `AuthCredentialTypes`: `API_KEY`, `HTTP`, `OAUTH2`, `OPEN_ID_CONNECT`, `SERVICE_ACCOUNT`. OAuth2 supports PKCE.
@@ -659,10 +659,10 @@ Exercises:
 - Correlate audit logs with traces.
 
 **Read**
-- https://adk.dev/observability/traces/ (and the other pages under https://adk.dev/observability/)
-- OTel GenAI semconv: https://opentelemetry.io/docs/specs/semconv/gen-ai/
-- W3C Trace Context: https://www.w3.org/TR/trace-context/
-- Source of truth: `src/google/adk/telemetry/` in https://github.com/google/adk-python (`_schema_version.py`, `context.py`, `_metrics.py`)
+- [adk.dev/observability/traces/](https://adk.dev/observability/traces/) (and the other pages under [adk.dev/observability/](https://adk.dev/observability/))
+- OTel GenAI semconv: [opentelemetry.io/docs/specs/semconv/gen-ai/](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+- W3C Trace Context: [www.w3.org/TR/trace-context/](https://www.w3.org/TR/trace-context/)
+- Source of truth: `src/google/adk/telemetry/` in [github.com/google/adk-python](https://github.com/google/adk-python) (`_schema_version.py`, `context.py`, `_metrics.py`)
 
 **Key facts (verified in source)**
 - 🆕 **Schema v2 is the default** (`ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2`, semconv 1.44). Its spans:
@@ -752,14 +752,14 @@ Steps:
 - Choose a code executor and understand what each one isolates.
 
 **Read: evaluation**
-- https://adk.dev/evaluate/, https://adk.dev/evaluate/criteria/, https://adk.dev/evaluate/user-sim/
+- [adk.dev/evaluate/](https://adk.dev/evaluate/), [adk.dev/evaluate/criteria/](https://adk.dev/evaluate/criteria/), [adk.dev/evaluate/user-sim/](https://adk.dev/evaluate/user-sim/)
 - Schemas in source: `src/google/adk/evaluation/eval_set.py`, `eval_case.py`, `eval_config.py`
 
 **Read: safety**
-- https://adk.dev/safety/ (its code-execution section is stale and still points at the deprecated Vertex Code Interpreter)
-- https://adk.dev/integrations/model-armor/ (the docs lag the code: tool-output screening via `tool_output_template_name` exists since 2.12.0)
-- https://adk.dev/integrations/code-execution/, https://adk.dev/integrations/code-exec-agent-runtime/, https://adk.dev/integrations/gke-code-executor/
-- https://docs.cloud.google.com/model-armor/overview
+- [adk.dev/safety/](https://adk.dev/safety/) (its code-execution section is stale and still points at the deprecated Vertex Code Interpreter)
+- [adk.dev/integrations/model-armor/](https://adk.dev/integrations/model-armor/) (the docs lag the code: tool-output screening via `tool_output_template_name` exists since 2.12.0)
+- [adk.dev/integrations/code-execution/](https://adk.dev/integrations/code-execution/), [adk.dev/integrations/code-exec-agent-runtime/](https://adk.dev/integrations/code-exec-agent-runtime/), [adk.dev/integrations/gke-code-executor/](https://adk.dev/integrations/gke-code-executor/)
+- [docs.cloud.google.com/model-armor/overview](https://docs.cloud.google.com/model-armor/overview)
 
 **Key facts: evaluation**
 - `adk eval <agent_dir> <file.evalset.json[:case1,case2]>… [--config_file_path] [--num_runs N] [--parallelism N] [--print_detailed_results] [--eval_storage_uri gs://…]`.
@@ -842,23 +842,23 @@ Steps:
 - Decide between Agent Runtime, Cloud Run and GKE for the platform, and know the CLI.
 
 **Read: config**
-- https://github.com/google/adk-python/blob/main/docs/guides/agents/config/index.md (the current repo guide, including Workflow edges)
-- https://adk.dev/agents/config/ (older: written for "Python v1.11.0" and doesn't cover graphs)
+- [github.com/google/adk-python/blob/main/docs/guides/agents/config/index.md](https://github.com/google/adk-python/blob/main/docs/guides/agents/config/index.md) (the current repo guide, including Workflow edges)
+- [adk.dev/agents/config/](https://adk.dev/agents/config/) (older: written for "Python v1.11.0" and doesn't cover graphs)
 - Schema: `src/google/adk/agents/config_schemas/AgentConfig.json`
 
 **Read: models**
-- https://adk.dev/agents/models/anthropic/
-- https://adk.dev/agents/models/litellm/ (note the **LiteLLM 1.82.7/1.82.8 supply-chain advisory** on that page)
-- https://adk.dev/agents/models/apigee/
-- FallbackModel: the repo guide under `docs/guides/models/`. https://adk.dev/agents/models/routing/ currently documents **TypeScript** routing only.
+- [adk.dev/agents/models/anthropic/](https://adk.dev/agents/models/anthropic/)
+- [adk.dev/agents/models/litellm/](https://adk.dev/agents/models/litellm/) (note the **LiteLLM 1.82.7/1.82.8 supply-chain advisory** on that page)
+- [adk.dev/agents/models/apigee/](https://adk.dev/agents/models/apigee/)
+- FallbackModel: the repo guide under `docs/guides/models/`. [adk.dev/agents/models/routing/](https://adk.dev/agents/models/routing/) currently documents **TypeScript** routing only.
 
 **Read: deployment**
-- https://adk.dev/deploy/cloud-run/, https://adk.dev/deploy/gke/, https://adk.dev/deploy/agent-runtime/
-- https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent
-- Regions: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations
-- Pricing: https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing
-- SLA index: https://cloud.google.com/terms/sla and https://cloud.google.com/vertex-ai/sla
-- Scaffolding: https://github.com/google/agents-cli (successor to the archived agent-starter-pack)
+- [adk.dev/deploy/cloud-run/](https://adk.dev/deploy/cloud-run/), [adk.dev/deploy/gke/](https://adk.dev/deploy/gke/), [adk.dev/deploy/agent-runtime/](https://adk.dev/deploy/agent-runtime/)
+- [docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime) and [docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent)
+- Regions: [docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations)
+- Pricing: [cloud.google.com/products/gemini-enterprise-agent-platform/pricing](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing)
+- SLA index: [cloud.google.com/terms/sla](https://cloud.google.com/terms/sla) and [cloud.google.com/vertex-ai/sla](https://cloud.google.com/vertex-ai/sla)
+- Scaffolding: [github.com/google/agents-cli](https://github.com/google/agents-cli) (successor to the archived agent-starter-pack)
 
 **Key facts: config**
 - `adk create --type=config <name>` writes `root_agent.yaml` with a `$schema` header. 🟡 The CLI help still says "config is not ready for use", but the `AGENT_CONFIG` feature flag is STABLE.
@@ -888,7 +888,7 @@ Steps:
   - Scaling knobs (🟡 Preview): `min_instances` 0–75, `max_instances` up to 1000, cpu/memory, `container_concurrency`.
   - Price: $0.085/vCPU-h + $0.009/GiB-h. Idle time between turns is not billed.
   - 🟡 A2A hosting is Preview.
-- **SLA: no published SLA covers Agent Runtime or Agent Engine** (the Vertex/Gemini platform SLA doesn't list it, and pre-GA features are excluded). Cloud Run and GKE have published SLAs: https://cloud.google.com/run/sla and https://cloud.google.com/kubernetes-engine/sla.
+- **SLA: no published SLA covers Agent Runtime or Agent Engine** (the Vertex/Gemini platform SLA doesn't list it, and pre-GA features are excluded). Cloud Run and GKE have published SLAs: [cloud.google.com/run/sla](https://cloud.google.com/run/sla) and [cloud.google.com/kubernetes-engine/sla](https://cloud.google.com/kubernetes-engine/sla).
 
 **Deployment decision matrix (platform view)**
 
