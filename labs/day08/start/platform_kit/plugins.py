@@ -28,7 +28,7 @@ class AuditPlugin(BasePlugin):
     def _emit(self, kind: str, ctx: Any, **fields: Any) -> dict:
         record = {
             "ts": time.time(), "kind": kind, "tenant": os.getenv("TENANT_ID", "oem-na"),
-            "app": getattr(ctx, "app_name", None), "user": ctx.user_id,
+            "app": ctx.session.app_name, "user": ctx.user_id,
             "session": ctx.session.id, "invocation": ctx.invocation_id, **fields,
         }
         # TODO(lab 8): Stamp the current trace_id/span_id so audit records join to traces.
@@ -67,7 +67,9 @@ class ClaimPolicyPlugin(BasePlugin):
 class PiiRedactionPlugin(BasePlugin):
     """Strip phone numbers and e-mail addresses from what is sent to the model."""
 
-    PATTERNS = [re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b"), re.compile(r"\+?\d[\d\s().-]{8,}\d")]
+    # The phone pattern must not start or end inside a word: a VIN such as SAMPLE00000000001 holds a run of
+    # 11 digits, and redacting it would hide every VIN from the model.
+    PATTERNS = [re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b"), re.compile(r"(?<!\w)\+?\d[\d\s().-]{8,}\d(?!\w)")]
 
     def __init__(self, name: str = "pii_redaction") -> None:
         super().__init__(name=name)

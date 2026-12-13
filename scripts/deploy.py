@@ -8,7 +8,12 @@
     uv run scripts/deploy.py gate              # eval gate (adk eval on the manifest-built app); non-zero = stop
     uv run scripts/deploy.py promote [--percent N]   # shift traffic to the canary (default: manifest percent)
     uv run scripts/deploy.py all               # validate -> infra -> build -> runtime -> release -> gate -> promote
-    uv run scripts/deploy.py status | destroy-services
+    uv run scripts/deploy.py status            # state file + live URLs
+    uv run scripts/deploy.py destroy-services  # delete the four Cloud Run services only
+    uv run scripts/deploy.py destroy [--purge-buckets] [--yes]
+                                               # services, the Agent Runtime this pipeline created, then
+                                               # terraform destroy (registry + images, service accounts, IAM,
+                                               # buckets), then the state file
 
 Settings: GOOGLE_CLOUD_PROJECT (required), GOOGLE_CLOUD_LOCATION/region from the manifest, TREE=final|capstone.
 State (URLs, image, runtime id) is kept in .deploy/<project>.json (gitignored).
@@ -119,6 +124,7 @@ def step_runtime(s: dict) -> None:
     client = agentplatform.Client(project=s["project"], location=s["region"])
     runtime = client.runtimes.create()  # empty Agent Runtime: hosts Sessions + Memory Bank for Cloud Run
     s["state"]["session_uri"] = f"agentengine://{runtime.api_resource.name}"
+    s["state"]["runtime_created"] = True  # only `destroy` deletes runtimes this pipeline created
     save(s)
     print(f"created {s['state']['session_uri']}")
 
@@ -191,6 +197,14 @@ def step_promote(s: dict, percent: int | None) -> None:
     flight = s["manifest"]["runtime"]["flight"]
     pct = flight["percent"] if percent is None else percent
     name = service_name(s, "claim")
+    described = gcloud("run", "services", "describe", name, f"--region={s['region']}", f"--project={s['project']}",
+                       "--format=json", capture=True)
+    tags = {t.get("tag") for t in json.loads(described or "{}").get("status", {}).get("traffic", [])}
+    if flight["tag"] not in tags:
+        # The first release creates the service, and Cloud Run sends 100% to a new service's first revision, so
+        # there is no tagged canary to shift traffic to yet. Later releases add one (--tag canary --no-traffic).
+        print(f"{name}: no '{flight['tag']}' revision (first release already serves 100%); nothing to promote")
+        return
     if pct >= 100:
         gcloud("run", "services", "update-traffic", name, "--to-latest", f"--region={s['region']}",
                f"--project={s['project']}")
@@ -207,8 +221,63 @@ def step_status(s: dict) -> None:
 
 def step_destroy_services(s: dict) -> None:
     for svc in ["claim", *SHARED]:
+        if not _url(s, svc):
+            print(f"{service_name(s, svc)}: not deployed")
+            continue
         gcloud("run", "services", "delete", service_name(s, svc), f"--region={s['region']}",
                f"--project={s['project']}", "--quiet")
+    s["state"].pop("urls", None)
+    save(s)
+
+
+def _confirm(s: dict, yes: bool) -> None:
+    if yes:
+        return
+    if not sys.stdin.isatty():
+        raise SystemExit("destroy deletes cloud resources: pass --yes to run it non-interactively")
+    print(f"This deletes the {s['prefix']} services, Agent Runtime, registry, buckets and service accounts "
+          f"in project {s['project']}.")
+    if input("Type the project ID to continue: ").strip() != s["project"]:
+        raise SystemExit("aborted")
+
+
+def step_destroy(s: dict, *, purge_buckets: bool, yes: bool) -> None:
+    """Undo deploy:all in reverse order. APIs stay enabled (terraform sets disable_on_destroy = false)."""
+    _confirm(s, yes)
+    print("\n=== Cloud Run services", flush=True)
+    step_destroy_services(s)
+
+    print("\n=== Agent Runtime", flush=True)
+    uri = s["state"].get("session_uri", "")
+    if uri and s["state"].get("runtime_created"):
+        import agentplatform
+
+        client = agentplatform.Client(project=s["project"], location=s["region"])
+        client.runtimes.delete(name=uri.removeprefix("agentengine://"), force=True)  # force: sessions + memories
+        print(f"deleted {uri}")
+    elif uri:
+        print(f"kept {uri}: this pipeline didn't create it (SESSION_SERVICE_URI, or a state file from before "
+              "`destroy` existed). Delete it in the console under Agent Platform > Agent Runtime if it is yours.")
+    else:
+        print("none recorded")
+
+    print("\n=== buckets", flush=True)
+    buckets = [b for b in (s["state"].get("artifact_bucket"), s["state"].get("eval_bucket")) if b]
+    if purge_buckets:
+        for b in buckets:  # the artifact bucket is versioned, so remove every object version
+            run([need("gcloud", "Run: mise install"), "storage", "rm", "--recursive", "--all-versions",
+                 f"gs://{b}/**", f"--project={s['project']}"], check=False)
+    elif buckets:
+        print("not emptied: terraform destroy fails on a bucket that still holds objects (claim artifacts, eval "
+              "results). Re-run with --purge-buckets to delete them.")
+
+    print("\n=== terraform destroy", flush=True)
+    tf(s, "init", "-input=false")
+    tf(s, "destroy", "-input=false", "-auto-approve", f"-var=project_id={s['project']}",
+       f"-var=region={s['region']}", f"-var=tenant={s['manifest']['metadata']['tenant']}",
+       f"-var=use_case={s['manifest']['metadata']['name']}")
+    s["state_file"].unlink(missing_ok=True)
+    print(f"removed {s['state_file'].relative_to(ROOT)}")
 
 
 def raise_(msg: str):
@@ -218,11 +287,13 @@ def raise_(msg: str):
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=["validate", "infra", "build", "runtime", "release", "gate", "promote", "all",
-                                     "status", "destroy-services"])
+                                     "status", "destroy-services", "destroy"])
     ap.add_argument("--project")
     ap.add_argument("--region")
     ap.add_argument("--tree", default=os.getenv("TREE", "final"), help="final (solution/) or capstone")
     ap.add_argument("--percent", type=int)
+    ap.add_argument("--purge-buckets", action="store_true", help="destroy: empty the buckets first")
+    ap.add_argument("--yes", action="store_true", help="destroy: don't ask for confirmation")
     args = ap.parse_args()
     s = settings(args)
     steps = {"validate": step_validate, "infra": step_infra, "build": step_build, "runtime": step_runtime,
@@ -236,6 +307,8 @@ def main() -> None:
         step_promote(s, args.percent)
     elif args.step == "promote":
         step_promote(s, args.percent)
+    elif args.step == "destroy":
+        step_destroy(s, purge_buckets=args.purge_buckets, yes=args.yes)
     else:
         steps[args.step](s)
 

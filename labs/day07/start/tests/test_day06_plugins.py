@@ -50,6 +50,7 @@ async def test_audit_records_every_tool_call(app, caplog):
     kinds = [(r["kind"], r["tool"]) for r in records]
     assert ("tool_call", "submit_claim") in kinds and ("tool_result", "submit_claim") in kinds
     assert all(r["session"] and r["invocation"] and r["user"] == "dealer-1" for r in records)
+    assert all(r["app"] == app.name for r in records)
 
 
 async def test_vin_guardrail_blocks_malformed_vin(app):
@@ -67,6 +68,17 @@ async def test_pii_redaction_strips_contacts():
     await PiiRedactionPlugin().before_model_callback(callback_context=None, llm_request=req)
     text = req.contents[0].parts[0].text
     assert "example.com" not in text and "555" not in text
+
+
+async def test_pii_redaction_keeps_vins():
+    from google.adk.models.llm_request import LlmRequest
+    from google.genai import types
+
+    req = LlmRequest(contents=[types.Content(role="user", parts=[types.Part(
+        text="VIN SAMPLE00000000002 at 71500 miles, call 555-010-2030")])])
+    await PiiRedactionPlugin().before_model_callback(callback_context=None, llm_request=req)
+    text = req.contents[0].parts[0].text
+    assert "SAMPLE00000000002" in text and "010-2030" not in text
 
 
 def test_audit_plugin_is_observe_only():

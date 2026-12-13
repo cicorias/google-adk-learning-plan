@@ -14,8 +14,9 @@ import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
 
-from _common import CAPSTONE, parse_day, py, tree_env, tree_for
+from _common import CAPSTONE, ROOT, parse_day, py, tree_env, tree_for
 
 # (name, first lesson, module/args, port, env var the desk reads)
 SERVICES = [
@@ -37,16 +38,21 @@ def main() -> None:
     lesson = CAPSTONE if day == 0 else day
     tree = tree_for(day, "start" if args.start else "solution")
 
+    # Services run from the tree, so a relative TRACE_FILE would land in <tree>/.traces; `mise run traces` reads
+    # it relative to the repo root. Hand every service the same absolute path.
+    trace_file = Path(tree_env(tree).get("TRACE_FILE") or ".traces/spans.jsonl")
+    trace_file = str(trace_file if trace_file.is_absolute() else ROOT / trace_file)
+
     procs: list[tuple[str, subprocess.Popen]] = []
     for name, first, cmd, port, _ in SERVICES:
         if lesson < first or (name == "dms" and args.dms_stdio):
             continue
         full = [*py(), *cmd] + (["--port", str(port), "--host", "127.0.0.1"] if "uvicorn" in cmd else [])
-        env = tree_env(tree, {"PORT": str(port), "OTEL_SERVICE_NAME": name})
+        env = tree_env(tree, {"PORT": str(port), "OTEL_SERVICE_NAME": name, "TRACE_FILE": trace_file})
         print(f"starting {name:6} on :{port}")
         procs.append((name, subprocess.Popen([str(c) for c in full], cwd=tree, env=env)))
     if args.with_claim:
-        env = tree_env(tree, {"PORT": "8000", "DMS_MCP_URL": "http://127.0.0.1:8100/mcp"})
+        env = tree_env(tree, {"PORT": "8000", "DMS_MCP_URL": "http://127.0.0.1:8100/mcp", "TRACE_FILE": trace_file})
         procs.append(("claim", subprocess.Popen([*py(), "-m", "services.entry", "claim"], cwd=tree, env=env)))
         print("starting claim  on :8000")
     if not procs:

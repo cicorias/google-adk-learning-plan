@@ -5,6 +5,8 @@ A study plan and lab workspace for Google's **Agent Development Kit (ADK) for Py
 - **[The 10-day plan](adk-learning-plan/README.md)**: objectives, reading, a lab, a quiz and platform implications for each day, plus a capstone and a gap list.
 - **[Labs](labs/README.md)**: a `start/` and a `solution/` for every lesson, building one running sample.
 - **[Full solution](solution/README.md)**: everything put together, including the manifest-driven Cloud Run deploy.
+- **[Solution docs](docs/README.md)**: architecture for five roles, a run-it-yourself walkthrough with scripted
+  conversations, what to look for in traces and events, every switch, every `mise` task, deploy and teardown.
 - **[TIPS.md](TIPS.md)**: ADK behaviours and gotchas found while building this. Most aren't obvious from the docs.
 
 ## Quick start
@@ -29,8 +31,17 @@ mise run web -- N --start    # try it
 mise run diff -- N           # compare with the reference solution
 ```
 
-`mise tasks` lists everything. Task arguments go after `--`. `mise run lint` runs ruff, and `mise run ci` runs
-everything CI does (labs in sync, lint, every tree's offline tests).
+To see the finished system work end to end, follow **[docs/run-locally.md](docs/run-locally.md)**:
+
+```bash
+mise run services -- final --with-claim   # terminal A: shared services + the manifest-built claim service
+mise run web -- final --port 8080         # terminal B: dev UI; paste the scripted conversations
+```
+
+`mise tasks` lists everything, and [docs/tasks.md](docs/tasks.md) explains what each task does and changes. Task
+arguments go after `--`. `mise run lint` runs ruff, and `mise run ci` runs everything CI does (labs in sync, lint,
+every tree's offline tests). Deploying creates billable resources; `mise run deploy:destroy` removes them
+([docs/deploy.md](docs/deploy.md)).
 
 ## The running sample
 
@@ -51,6 +62,7 @@ All names, VINs, part numbers and endpoints are fictitious sample data.
 | `source/` | **The annotated source of truth.** `# @lab N` markers record which lesson adds which code. |
 | `labs/dayNN/{start,solution}`, `labs/capstone/` | Generated from `source/` by `mise run labs:generate`. |
 | `solution/` | Generated: the full final solution, clean and runnable. |
+| `docs/` | How the final solution works and how to run, observe, configure, deploy and tear it down. |
 | `scripts/*.py` | Every mise task, as portable Python run through uv. |
 | `mise.toml`, `pyproject.toml`, `uv.lock` | Toolchain, tasks and dependencies (`google-adk>=2.16.0,<2.17`, locked to 2.16.1). |
 | `.mcp.json` | Registers the adk-docs MCP server for Claude Code. |

@@ -16,7 +16,7 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 - [ ] `platform_kit/plugins.py:38` Emit a "tool_call" record (tool name, args, function_call_id). Return None: observe only.
 - [ ] `platform_kit/plugins.py:42` Emit a "tool_result" record with a SHA-256 of the result (not the result itself).
 - [ ] `platform_kit/plugins.py:58` Block submit_claim when amount_usd > self.ceiling by returning an error dict (short-circuits).
-- [ ] `platform_kit/plugins.py:71` Replace PII in every text part of llm_request.contents with "[redacted]".
+- [ ] `platform_kit/plugins.py:73` Replace PII in every text part of llm_request.contents with "[redacted]".
 
 ## Commands
 

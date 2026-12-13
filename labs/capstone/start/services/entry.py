@@ -25,12 +25,30 @@ def _manifest_path() -> str:
     return os.getenv("MANIFEST", str(TREE / "usecases" / "warranty-claim" / "manifest.yaml"))
 
 
+def _audit_to_stdout() -> None:
+    """Print AuditPlugin records (one JSON object per line) to stdout; Cloud Run sends stdout to Cloud Logging.
+
+    The plugin logs at INFO, and Python drops INFO records unless something configures a handler.
+    """
+    import logging
+
+    from platform_kit.plugins import AUDIT_LOGGER
+
+    audit = logging.getLogger(AUDIT_LOGGER)
+    if not audit.handlers:
+        handler = logging.StreamHandler(sys.stdout)
+        handler.setFormatter(logging.Formatter("%(message)s"))
+        audit.addHandler(handler)
+        audit.setLevel(logging.INFO)
+
+
 def claim_app():
     """Build the FastAPI app for the manifest's use case. Telemetry first, then the app."""
     from platform_kit.manifest import load_manifest
     from platform_kit.telemetry import init_telemetry
 
     init_telemetry(os.getenv("OTEL_SERVICE_NAME", "warranty-claim"))
+    _audit_to_stdout()
     manifest_path = _manifest_path()
     manifest, _ = load_manifest(manifest_path)
 
