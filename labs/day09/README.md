@@ -13,7 +13,7 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 - [ ] `agents/warranty_claim/agent.py:39` Tell the model to compute totals with labor_estimator.
 - [ ] `agents/warranty_claim/agent.py:66` Add a labor estimator that computes totals with a code executor (Gemini's built-in sandbox).
 - [ ] `agents/warranty_claim/agent.py:83` Add labor_estimator as an AgentTool.
-- [ ] `platform_kit/plugins.py:99` When MODEL_ARMOR_PROMPT_TEMPLATE is set, add Model Armor screening for prompts, responses and tool output.
+- [ ] `platform_kit/plugins.py:101` When MODEL_ARMOR_PROMPT_TEMPLATE is set, add Model Armor screening for prompts, responses and tool output.
 
 ## Commands
 

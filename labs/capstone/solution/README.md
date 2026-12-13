@@ -1,7 +1,57 @@
 # Warranty claim platform sample: full solution
 
-The finished result of all 10 lessons plus the capstone. It is generated from [`../source/`](../source/) by
-`mise run labs:generate`, so make changes there, not here.
+The finished result of all 10 lessons plus the capstone: an automotive warranty desk built with Google ADK, running
+on a small multi-tenant "agent platform". It's generated from `source/` by `mise run labs:generate`, so make changes
+there, not here. All names, VINs, part numbers and endpoints are fictitious.
+
+## What runs where
+
+```mermaid
+flowchart LR
+  advisor([Service advisor]) --> desk["warranty_desk<br/>LlmAgent + sub-agents"]
+  adjuster([Adjuster]) --> flow["claim_flow<br/>graph Workflow, human review"]
+  desk -- MCP --> dms[("DMS :8100")]
+  desk -- OpenAPI --> labor[("Labor times :8300")]
+  desk -- A2A --> parts["parts_lookup agent :8200"]
+  flow --> dms
+  kit["platform_kit: audit · claim ceiling · PII redaction ·<br/>model routing · telemetry · identity · manifest → App"] -. wraps .-> desk
+```
+
+| Process | Port | Started by | Calls a model |
+|---|---|---|---|
+| Claim service: the manifest-built desk (`oem_na__warranty_claim`) behind ADK's REST API | 8000 | `mise run services -- final --with-claim` | yes |
+| DMS: mock dealer management system, MCP server | 8100 | `mise run services -- final` | no |
+| Parts lookup: shared agent over A2A | 8200 | same | yes |
+| Labor times: REST API with an OpenAPI spec | 8300 | same | no |
+| OEM claims mock (needs a user bearer token) | 8400 | same | no |
+| ADK dev UI: `warranty_claim`, `claim_flow` and their YAML twins | 8080 (choose) | `mise run web -- final --port 8080` | yes |
+
+On Google Cloud, the same image runs as four private Cloud Run services (claim, dms, labor, parts), with sessions in
+Agent Runtime, artifacts in GCS and traces in Cloud Trace.
+
+## Quick start
+
+```bash
+mise run test -- final                        # offline tests, no credentials
+mise run services -- final --with-claim       # terminal A: start services FIRST
+mise run web -- final --port 8080             # terminal B: dev UI at http://127.0.0.1:8080
+mise run traces -- --brief                    # terminal C: the latest request as a span tree
+```
+
+Then paste the scripted conversations from **[run-locally.md](../docs/run-locally.md)**. They include passing cases,
+cases that must refuse, a guardrail block, a human confirmation and an adjuster review.
+
+## Documentation
+
+| Doc | For |
+|---|---|
+| [docs/architecture.md](../docs/architecture.md) | Diagrams for five perspectives: architect, engineer, prompt developer, evaluation loop, business user |
+| [docs/run-locally.md](../docs/run-locally.md) | Start order, copy/paste conversations with expected results, REST examples, troubleshooting |
+| [docs/observability.md](../docs/observability.md) | What to look for in events, state, traces and the audit log |
+| [docs/configuration.md](../docs/configuration.md) | Every environment variable, manifest field and code constant |
+| [docs/tasks.md](../docs/tasks.md) | Every `mise` task: what it does, what it writes, what it costs |
+| [docs/deploy.md](../docs/deploy.md) | Deploy to Cloud Run, call it, promote, roll back and tear down |
+| [TIPS.md](../TIPS.md) | ADK behaviours and gotchas found while building this |
 
 ## What's in it
 
@@ -20,25 +70,15 @@ The finished result of all 10 lessons plus the capstone. It is generated from [`
 | `deploy/terraform/` | platform | Foundation: APIs, registry, one service account per service, buckets, IAM |
 | `tests/` | both | Offline tests with a scripted model; no credentials needed |
 
-## Run it
-
-```bash
-mise run test -- final                 # 49 offline tests
-mise run services -- final             # DMS (8100), parts A2A (8200), labor (8300), OEM mock (8400)
-mise run web -- final                  # adk web: warranty_claim, claim_flow, and the YAML variants
-mise run services -- final --with-claim   # + the manifest-built claim service on :8000
-mise run traces                        # reconstruct the last request from local spans
-mise run eval -- final                 # eval gate (needs a model)
-```
-
-## Deploy (capstone)
+## Deploy and tear down
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=<project>
-mise run deploy:all          # validate, infra, build, runtime, release (canary), gate, promote
+mise run services -- final                         # keep running: the eval gate uses the local services
+mise run deploy:all                                # validate, infra, build, runtime, release (canary), gate, promote
 mise run deploy:status
+mise run deploy:promote -- --percent 100           # after watching the canary
+mise run deploy:destroy -- --purge-buckets         # remove everything deploy:all created
 ```
 
-Revisions go out with `--no-traffic --tag canary`. `deploy:gate` runs `adk eval` on the manifest-built app, and
-`deploy:promote` shifts the manifest's flight percentage. Promote to 100% with `mise run deploy:promote -- --percent 100`.
-All names, VINs, part numbers and endpoints are fictitious.
+See [docs/deploy.md](../docs/deploy.md) for what each step creates and how to call the private services.

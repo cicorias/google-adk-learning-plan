@@ -106,6 +106,8 @@ These are small facts about how Google ADK for Python (2.16.x) actually behaves.
 - **`get_fast_api_app(agents_dir=...)` serves every package in that folder.** To serve exactly one app, such as a manifest-built use case, point it at a folder holding a single package whose `agent.py` exports `app`. *(ran: `services/entry.py`)*
 - **`get_fast_api_app(extra_plugins=["pkg.mod.PluginClass"])`** takes fully qualified class names and instantiates them. It is the zero-code seam for injecting platform plugins. *(src)*
 - **`ToolCallIntegrityPlugin` HMAC-stamps function calls** and rejects tampered or unstamped ones. *(src)*
+- **A plugin's `before_tool_callback` runs before `require_confirmation`.** A $6,200 `submit_claim` came back blocked by `ClaimPolicyPlugin` with no `adk_request_confirmation` first: the user is never asked to approve a call that policy will refuse. *(ran: claim service, `docs/run-locally.md` A3)*
+- **`ToolContext` has no `app_name` attribute.** Read it from `tool_context.session.app_name`; `getattr(ctx, "app_name", None)` silently gives `None`. *(ran: the audit log showed `"app": null`)*
 
 ## Auth
 
@@ -116,6 +118,8 @@ These are small facts about how Google ADK for Python (2.16.x) actually behaves.
 ## Observability
 
 - **Telemetry schema v2 is the default.** Spans are `invoke_workflow`, `invoke_node`, `invoke_agent`, `execute_tool` and `generate_content`. There is **no `call_llm` span** any more. *(src)*
+- **A2A calls are noisy in traces.** The a2a SDK emits its own spans (`a2a.server.events.*`, `a2a.client.*`) plus ASGI `http send` / `http receive` spans: 112 of the 168 spans in one claim turn with a single `parts_lookup` call. `mise run traces -- --brief` hides them. *(ran)*
+- **MCP session set-up gets its own trace.** The DMS server's `notifications/initialized` span isn't parented to the request, so "the newest trace" is often a one-span MCP housekeeping trace; `mise run traces` now skips traces that ran no agent. *(ran)*
 - **`ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` defaults to `true`**, so prompts land in spans. Set it to `false`, and set `ADK_TELEMETRY_IGNORE_RUN_CONFIG=1` to stop per-request overrides. *(src)*
 - **`adk telemetry enable|disable` is not OpenTelemetry.** It controls the ADK CLI's own usage metrics. *(src)*
 - **`get_fast_api_app` extracts incoming `traceparent`.** With FastAPI ≥0.142, native tracing parents the server span correctly. *(ran)*
@@ -152,4 +156,7 @@ These are small facts about how Google ADK for Python (2.16.x) actually behaves.
 - **An `MCPServer` tool can take an optional `ctx: Context | None = None` parameter** to read the request's `_meta`. The parameter is left out of the tool's input schema. *(ran)*
 - **agents-cli:** `agents-cli setup --agent claude-code --workspace --skip-auth` installs the CLI (`uv tool install`) and installs the skills through `npx skills`. Without Node it copies the skills instead, and `agents-cli update` then can't update them. *(ran: `--dry-run`)*
 - **Generated lesson trees are import-sorted by ruff.** Removing a lesson's blocks can leave imports out of order, or split `from x import` lines that ruff would merge. So `scripts/labs.py` runs `ruff check --select I --fix-only` on every tree it writes. It uses the repo's `--config`, and `known-first-party` is listed explicitly, so a tree rendered into a temp directory (by `labs:check`) sorts the same way. *(ran)*
+- **A PII regex can eat identifiers.** The phone pattern `\+?\d[\d\s().-]{8,}\d` matched the 11-digit run inside `SAMPLE00000000002`, so the model only ever saw `SAMPLE[redacted]` and every claim failed. The offline tests passed because the scripted model never reads its prompt. The pattern now refuses to start or end inside a word, and a test keeps VINs intact. *(ran: claim service against Gemini)*
+- **Nothing printed the audit log.** `AuditPlugin` logs at INFO, and Python drops INFO records unless a handler is configured. The claim service now sends `platform.audit` to stdout, which Cloud Run forwards to Cloud Logging. *(ran)*
+- **A relative `TRACE_FILE` follows the working directory.** `mise run services` starts every service in the tree folder, so spans landed in `solution/.traces/` while `mise run traces` read `.traces/` at the repo root. The task now passes an absolute path. *(ran)*
 - **Lint showed a real bug that the tests missed:** in days 3–7, the DMS server called `_traced()`, which only existed from day 8. Listing the tools over MCP doesn't run them, so a test now calls one. *(ran: `mise run lint`)*
