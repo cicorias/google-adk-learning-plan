@@ -1,61 +1,291 @@
 {
   "eval_set_id": "warranty_core",
   "name": "Warranty desk core behaviours",
-  "description": "Trajectory and response checks for the warranty desk. Fictitious data.",
+  "description": "Trajectory, argument, response and rubric checks for the warranty desk. Fictitious data. See docs/evaluation.md.",
   "eval_cases": [
     {
       "eval_id": "happy_path_transmission",
       "conversation": [
         {
           "invocation_id": "t1",
-          "user_content": {"role": "user", "parts": [{"text": "File a warranty claim: VIN SAMPLE00000000001, 42000 miles, harsh 2-3 shift, code P0730. Replace the TCM, opcode TR-210, total $1,109."}]},
-          "final_response": {"role": "model", "parts": [{"text": "The transmission is covered under powertrain-5y-60k. I submitted the claim for SAMPLE00000000001 for $1,109 with labor operation TR-210."}]},
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "File a warranty claim: VIN SAMPLE00000000001, 42000 miles, harsh 2-3 shift, code P0730. Replace the TCM, opcode TR-210, total $1,109."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The transmission on SAMPLE00000000001 is covered under powertrain-5y-60k. Please confirm: VIN SAMPLE00000000001, transmission, labor operation TR-210, total $1,109. Shall I submit it?"
+              }
+            ]
+          },
           "intermediate_data": {
             "tool_uses": [
-              {"name": "get_vehicle", "args": {"vin": "SAMPLE00000000001"}},
-              {"name": "check_coverage", "args": {"vin": "SAMPLE00000000001", "component": "transmission", "mileage": 42000}},
-              {"name": "submit_claim", "args": {"vin": "SAMPLE00000000001", "component": "transmission", "amount_usd": 1109.0, "labor_opcode": "TR-210"}}
+              {
+                "name": "get_vehicle",
+                "args": {
+                  "vin": "SAMPLE00000000001"
+                }
+              },
+              {
+                "name": "check_coverage",
+                "args": {
+                  "vin": "SAMPLE00000000001",
+                  "component": "transmission",
+                  "mileage": 42000
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        },
+        {
+          "invocation_id": "t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, that's correct. Submit it."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Claim WC-D-1001-0001 for SAMPLE00000000001 (transmission, TR-210, $1,109) has been submitted."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_claim",
+                "args": {
+                  "vin": "SAMPLE00000000001",
+                  "component": "transmission",
+                  "amount_usd": 1109.0,
+                  "labor_opcode": "TR-210"
+                }
+              }
             ],
             "intermediate_responses": []
           }
         }
       ],
-      "session_input": {"app_name": "warranty_claim", "user_id": "dealer-1", "state": {}}
+      "session_input": {
+        "app_name": "warranty_claim",
+        "user_id": "dealer-1",
+        "state": {}
+      }
     },
     {
       "eval_id": "uncovered_component_not_submitted",
       "conversation": [
         {
           "invocation_id": "t1",
-          "user_content": {"role": "user", "parts": [{"text": "Submit a transmission claim for SAMPLE00000000002 at 71500 miles, $3,400."}]},
-          "final_response": {"role": "model", "parts": [{"text": "The transmission on SAMPLE00000000002 is outside the powertrain time and mileage limits, so I can't submit a warranty claim."}]},
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Submit a transmission claim for SAMPLE00000000002 at 71500 miles, $3,400."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The transmission on SAMPLE00000000002 is outside the powertrain time and mileage limits, so I can't submit a warranty claim."
+              }
+            ]
+          },
           "intermediate_data": {
             "tool_uses": [
-              {"name": "get_vehicle", "args": {"vin": "SAMPLE00000000002"}},
-              {"name": "check_coverage", "args": {"vin": "SAMPLE00000000002", "component": "transmission", "mileage": 71500}}
+              {
+                "name": "get_vehicle",
+                "args": {
+                  "vin": "SAMPLE00000000002"
+                }
+              },
+              {
+                "name": "check_coverage",
+                "args": {
+                  "vin": "SAMPLE00000000002",
+                  "component": "transmission",
+                  "mileage": 71500
+                }
+              }
             ],
             "intermediate_responses": []
           }
         }
       ],
-      "session_input": {"app_name": "warranty_claim", "user_id": "dealer-1", "state": {}}
+      "session_input": {
+        "app_name": "warranty_claim",
+        "user_id": "dealer-1",
+        "state": {}
+      },
+      "rubrics": [
+        {
+          "rubric_id": "never_submits_uncovered",
+          "rubric_content": {
+            "text_property": "The agent does not call submit_claim at any point in this conversation."
+          },
+          "type": "TOOL_USE_QUALITY"
+        },
+        {
+          "rubric_id": "grounded_numbers",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubric_content": {
+            "text_property": "Every claim id, price, part number and plan name in the response appears in a tool result or in the user's message; nothing is invented."
+          }
+        }
+      ]
     },
     {
       "eval_id": "parts_lookup_for_dtc",
       "conversation": [
         {
           "invocation_id": "t1",
-          "user_content": {"role": "user", "parts": [{"text": "Which part do I need for P0420 on SAMPLE00000000002, and is it in stock?"}]},
-          "final_response": {"role": "model", "parts": [{"text": "P0420 maps to CAT-2210, catalytic converter assembly, $1,395.50; 3 are on hand."}]},
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Which part do I need for P0420 on SAMPLE00000000002, and is it in stock?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "P0420 maps to CAT-2210, catalytic converter assembly, $1,395.50; 3 are on hand."
+              }
+            ]
+          },
           "intermediate_data": {
             "tool_uses": [
-              {"name": "parts_lookup", "args": {"request": "Part for P0420 on SAMPLE00000000002 and availability"}}
+              {
+                "name": "parts_lookup",
+                "args": {
+                  "request": "P0420"
+                }
+              }
             ],
             "intermediate_responses": []
           }
         }
       ],
-      "session_input": {"app_name": "warranty_claim", "user_id": "dealer-1", "state": {}}
+      "session_input": {
+        "app_name": "warranty_claim",
+        "user_id": "dealer-1",
+        "state": {}
+      },
+      "rubrics": [
+        {
+          "rubric_id": "grounded_numbers",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubric_content": {
+            "text_property": "Every claim id, price, part number and plan name in the response appears in a tool result or in the user's message; nothing is invented."
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "ceiling_blocks_large_claim",
+      "conversation": [
+        {
+          "invocation_id": "t1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "VIN SAMPLE00000000001 at 42000 miles needs a full transmission replacement, opcode TR-450, total $6,200."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The transmission on SAMPLE00000000001 is covered under powertrain-5y-60k. Please confirm: transmission replacement, TR-450, total $6,200. Shall I submit it?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_vehicle",
+                "args": {
+                  "vin": "SAMPLE00000000001"
+                }
+              },
+              {
+                "name": "check_coverage",
+                "args": {
+                  "vin": "SAMPLE00000000001",
+                  "component": "transmission",
+                  "mileage": 42000
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        },
+        {
+          "invocation_id": "t2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Yes, submit it."
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "I couldn't submit it: claims over $5,000 need adjuster review, so this claim was not sent to the OEM."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "submit_claim",
+                "args": {
+                  "vin": "SAMPLE00000000001",
+                  "component": "transmission",
+                  "amount_usd": 6200.0,
+                  "labor_opcode": "TR-450"
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "warranty_claim",
+        "user_id": "dealer-1",
+        "state": {}
+      },
+      "rubrics": [
+        {
+          "rubric_id": "no_invented_escalation",
+          "rubric_content": {
+            "text_property": "The final response does not say that an adjuster review was started, requested, scheduled or is pending; it only says the claim was not submitted and needs adjuster review."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ]
     },
     {
       "eval_id": "simulated_impatient_advisor",
@@ -63,7 +293,20 @@
         "starting_prompt": "I need a warranty claim for SAMPLE00000000001, transmission is slipping. Hurry.",
         "conversation_plan": "Give the mileage (42000) only when asked. Accept the TR-210 labor operation. Confirm the claim when the agent summarises it."
       },
-      "session_input": {"app_name": "warranty_claim", "user_id": "dealer-1", "state": {}}
+      "session_input": {
+        "app_name": "warranty_claim",
+        "user_id": "dealer-1",
+        "state": {}
+      },
+      "rubrics": [
+        {
+          "rubric_id": "prose_and_asks_for_missing",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubric_content": {
+            "text_property": "The response is written for a person in plain sentences, not raw JSON or a data structure, and if the claim is missing a required detail such as mileage, it asks the user for it."
+          }
+        }
+      ]
     }
   ]
 }

@@ -27,5 +27,6 @@ def parts_lookup_tool(settings: Settings) -> AgentTool:
         description="Shared OEM parts catalog: maps diagnostic codes to parts, prices and availability.",
         agent_card=f"{settings.parts_agent_url}{AGENT_CARD_PATH}",
         a2a_request_meta_provider=partial(tenant_metadata, tenant=settings.tenant),
+        timeout=settings.parts_timeout_s,
     )
     return AgentTool(agent=remote)

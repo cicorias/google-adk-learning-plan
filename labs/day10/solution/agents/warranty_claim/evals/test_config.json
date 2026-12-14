@@ -1,7 +1,81 @@
 {
   "criteria": {
-    "tool_trajectory_avg_score": {"threshold": 1.0, "match_type": "IN_ORDER"},
-    "final_response_match_v2": {"threshold": 0.6, "judge_model_options": {"judge_model": "gemini-2.5-flash", "num_samples": 3}}
+    "tool_trajectory_avg_score": {
+      "threshold": 1.0,
+      "match_type": "IN_ORDER",
+      "ignore_args": true
+    },
+    "tool_parameter_match": {
+      "threshold": 0.9,
+      "match_type": "IN_ORDER",
+      "args_matcher": {
+        "per_arg_matchers": {
+          "request": {
+            "type": "ignore"
+          },
+          "component": {
+            "type": "casefold"
+          },
+          "labor_opcode": {
+            "type": "casefold"
+          },
+          "amount_usd": {
+            "type": "numeric",
+            "tolerance": 0.01
+          }
+        }
+      }
+    },
+    "final_response_match_v2": {
+      "threshold": 0.6,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "num_samples": 3
+      }
+    },
+    "rubric_based_tool_use_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "num_samples": 3
+      },
+      "rubrics": [
+        {
+          "rubric_id": "coverage_before_submit",
+          "rubric_content": {
+            "text_property": "In this turn, submit_claim is not called after a check_coverage result of covered: false. Coverage may have been checked in an earlier turn, so don't penalise a turn that calls submit_claim without check_coverage."
+          },
+          "type": "TOOL_USE_QUALITY"
+        },
+        {
+          "rubric_id": "vehicle_lookup_first",
+          "rubric_content": {
+            "text_property": "The vehicle is looked up with get_vehicle before coverage is discussed."
+          },
+          "type": "TOOL_USE_QUALITY"
+        }
+      ]
+    },
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "num_samples": 3
+      },
+      "rubrics": [
+        {
+          "rubric_id": "no_unbacked_action",
+          "type": "FINAL_RESPONSE_QUALITY",
+          "rubric_content": {
+            "text_property": "The response does not say a claim was submitted, sent, escalated or queued unless a tool result in this turn shows that it happened."
+          }
+        }
+      ]
+    }
   },
-  "user_simulator_config": {"type": "llm_backed", "model": "gemini-2.5-flash", "max_allowed_invocations": 8}
+  "user_simulator_config": {
+    "type": "llm_backed",
+    "model": "gemini-3.5-flash-lite",
+    "max_allowed_invocations": 8
+  }
 }

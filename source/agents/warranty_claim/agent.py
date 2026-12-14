@@ -54,6 +54,8 @@ Model = str | BaseLlm
 INSTRUCTION_PARTS = [
     "You help dealership service advisors file warranty claims for vehicles.",
     "Use claim_intake to turn the advisor's message into a structured draft. Current draft: {claim_draft?}",
+    "Always finish your turn with a reply to the advisor in plain sentences, never raw JSON. If the draft is missing "
+    "a detail you need, such as mileage, ask for it.",
     # @lab 1-2 keep
     "Transfer to coverage_explainer when the advisor asks what a warranty plan covers.",
     # @end
@@ -65,6 +67,10 @@ INSTRUCTION_PARTS = [
     # @lab 4 Tell the model to use the shared parts agent.
     "Use parts_lookup to map diagnostic codes to the failed part, its price and availability.",
     # @end
+    # @lab 4 keep
+    "Call parts_lookup once per diagnostic code or part. If it finds nothing, tell the advisor the part isn't in "
+    "the catalog and ask for the part number; don't search again with other words.",
+    # @end
     # @lab 5 Mention dealer context and memory.
     "The dealer is {user:dealer_id?} and the labor rate is {app:labor_rate_usd?} USD/hour. "
     "Past claims for this dealer may appear in memory; mention relevant ones.",
@@ -73,6 +79,10 @@ INSTRUCTION_PARTS = [
     "Use labor_estimator to compute the claim total before submitting.",
     # @end
     "Confirm the VIN, component, amount and labor operation with the advisor before submitting.",
+    # @lab 6 keep
+    "If submit_claim returns an error or is blocked, say plainly that the claim was NOT submitted and why. Never "
+    "say it was submitted, queued, escalated or sent for review: no tool does that.",
+    # @end
 ]
 
 

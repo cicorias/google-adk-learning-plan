@@ -21,4 +21,5 @@ class Settings(BaseSettings):
     dms_mcp_url: str = ""                       # empty -> spawn the DMS MCP server over stdio
     labor_api_url: str = "http://127.0.0.1:8300"
     parts_agent_url: str = "http://127.0.0.1:8200"
+    parts_timeout_s: float = 120.0              # A2A httpx timeout (ADK default 600 s); bounds silence, not total time
     oem_claims_url: str = "http://127.0.0.1:8400"

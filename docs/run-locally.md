@@ -222,3 +222,5 @@ the parent, check for leftovers: `pgrep -fa "uvicorn|services.entry|dms_mcp"`.
 | `404` from `/run` | Wrong `app_name` | `curl localhost:8000/list-apps` |
 | Model `NOT_FOUND` | Model not available in `GOOGLE_CLOUD_LOCATION` | Try `GOOGLE_CLOUD_LOCATION=global` |
 | A turn takes a minute | One slow model call, usually inside `parts_lookup` | `mise run traces -- --brief` and look at `generate_content` durations |
+| "the AI model is over capacity right now (429 …)" | Vertex quota or shared capacity ran out and 5 retries didn't outlast it | Grep the logs for the reply's `Reference:` id: the `model_error` record says which agent, model and location. See [evaluation.md § 9](evaluation.md#9-429-resource_exhausted-where-it-comes-from-and-what-to-do) |
+| `Retrying … in 5.3 seconds as it raised ClientError: 429` in the log | A retry that worked | Nothing, unless it happens on most calls: then lower `--parallelism` or spread load |

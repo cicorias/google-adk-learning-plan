@@ -10,6 +10,7 @@ from google.adk import Agent
 from google.adk.a2a.utils.agent_to_a2a import to_a2a
 from opentelemetry.instrumentation.asgi import OpenTelemetryMiddleware
 
+from platform_kit.resilience import ensure_request_policy, handle_model_error
 from platform_kit.telemetry import init_telemetry
 
 PARTS = {
@@ -29,12 +30,32 @@ def part_availability(part_no: str, dealer_id: str = "") -> dict:
     return {"part_no": part_no, **STOCK.get(part_no.strip().upper(), {"on_hand": 0, "dc_eta_days": None})}
 
 
+def tool_budget(tool, args, tool_context) -> dict | None:
+    """Stop runaway searches in code. Asked for a part with no DTC code, the model once guessed codes for 12
+    minutes (450 find_parts calls in one request). After PARTS_MAX_TOOL_CALLS calls (default 6) per request, tools
+    return an error telling the model to answer with what it has."""
+    limit = int(os.getenv("PARTS_MAX_TOOL_CALLS", "6"))
+    used = tool_context.state.get("temp:tool_calls", 0) + 1
+    tool_context.state["temp:tool_calls"] = used
+    if used > limit:
+        return {"error": f"Tool call limit ({limit}) reached for this request. Stop searching and answer "
+                         "with what you found; if nothing, say the part isn't in the catalog."}
+    return None
+
+
 root_agent = Agent(
     name="parts_lookup",
     model=os.getenv("PARTS_MODEL", os.getenv("WARRANTY_MODEL", "gemini-3.5-flash")),
     description="Shared OEM parts catalog: maps diagnostic codes to parts, prices and availability.",
-    instruction="Answer only from tool results. Give part number, description, price and availability.",
+    instruction=("Answer only from tool results. Give part number, description, price and availability. "
+                 "find_parts takes a diagnostic trouble code (DTC) such as P0730. If the request has no DTC code, "
+                 "or find_parts finds nothing, say the part isn't in the catalog and ask for the DTC code or part "
+                 "number. Never guess codes."),
     tools=[find_parts, part_availability],
+    before_tool_callback=tool_budget,
+    # Served without the platform plugins, so attach the model retry policy and error handling directly.
+    before_model_callback=ensure_request_policy,
+    on_model_error_callback=handle_model_error,
 )
 
 PORT = int(os.getenv("PORT", "8200"))

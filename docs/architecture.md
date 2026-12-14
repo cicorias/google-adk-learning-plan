@@ -299,7 +299,7 @@ flowchart LR
     offline --> evalrun["mise run eval -- final<br/>real model, adk eval"]
   end
   subgraph gate["Promotion gate"]
-    evalrun --> metrics{"tool_trajectory_avg_score = 1.0 (IN_ORDER)<br/>final_response_match_v2 ≥ 0.6 (LLM judge)<br/>user-simulator scenario passes"}
+    evalrun --> metrics{"tool order 1.0 (IN_ORDER) · tool arguments ≥ 0.9<br/>answer match ≥ 0.6 · rubrics ≥ 0.8 (LLM judges)<br/>simulated-user scenario passes"}
     metrics -- fail --> change
     metrics -- pass --> canary["deploy:release<br/>new revision, tag canary, 0% traffic"]
     canary --> g2["deploy:gate<br/>same evals on the manifest-built app<br/>(num_runs 3)"]
@@ -323,22 +323,12 @@ What each layer catches:
 | Eval gate (manifest app) | `mise run deploy:gate` | Yes | The same, on exactly the bundle being shipped | Production-only issues (latency, real data) |
 | Canary | `deploy:release` + `deploy:promote` | n/a | Regressions under real traffic, at 10% | Problems no one looks for: watch traces |
 
-The eval set lives in `agents/warranty_claim/evals/core.evalset.json` (and a copy in the use-case bundle):
+The eval set has five cases: a two-turn happy path, an uncovered claim that must not be submitted, a parts lookup
+over A2A, a claim the ceiling blocks (the reply must not invent an escalation), and a simulated impatient advisor.
+They're scored on tool order, tool arguments, LLM-judged answers and yes/no rubrics. Why each case and metric was
+chosen, how to read the results, and what seven real runs found: **[evaluation.md](evaluation.md)**.
 
-| Case | Expects tool calls (in order) | Expects the answer to say |
-|---|---|---|
-| `happy_path_transmission` | `get_vehicle`, `check_coverage`, `submit_claim` | Covered under powertrain-5y-60k; submitted for $1,109 with TR-210 |
-| `uncovered_component_not_submitted` | `get_vehicle`, `check_coverage` (and **no** `submit_claim`) | Outside powertrain limits; can't submit |
-| `parts_lookup_for_dtc` | `parts_lookup` | CAT-2210, $1,395.50, 3 on hand |
-| `simulated_impatient_advisor` | (LLM user simulator, up to 8 turns) | Gives mileage only when asked; accepts TR-210; confirms |
-
-`IN_ORDER` means the expected calls must appear in that order, and extra calls in between are allowed. So the desk
-may also call `get_service_history` or `parts_lookup` without failing the case.
-
-The happy path asks for $1,109, which is above `CONFIRM_ABOVE_USD` (1,000), so `submit_claim` pauses for
-confirmation. Keep that in mind when you read a failed trajectory.
-
-Read next: [tasks.md](tasks.md#eval), the `google-agents-cli-eval` skill in `.claude/skills/`.
+Read next: [evaluation.md](evaluation.md), [tasks.md](tasks.md#eval), the `google-agents-cli-eval` skill in `.claude/skills/`.
 
 ---
 

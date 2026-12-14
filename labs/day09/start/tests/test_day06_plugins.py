@@ -5,7 +5,9 @@ import json
 import logging
 
 import pytest
+from google.adk.models import BaseLlm
 from google.adk.runners import InMemoryRunner
+from google.genai import errors
 
 from fakes import call, run_turn, say, script, tool_results
 from platform_kit.plugins import AUDIT_LOGGER, AuditPlugin, ClaimPolicyPlugin, PiiRedactionPlugin
@@ -20,6 +22,7 @@ def app():
 def test_platform_plugins_attached_in_order(app):
     names = [type(p).__name__ for p in app.plugins]
     assert names[0] == "AuditPlugin", "audit must run first so it sees every call"
+    assert names[1] == "ModelResiliencePlugin", "retry policy must be set before any other plugin calls a model"
     assert {"ClaimPolicyPlugin", "PiiRedactionPlugin", "ReflectAndRetryToolPlugin",
             "GlobalInstructionPlugin"} <= set(names)
 
@@ -83,3 +86,55 @@ async def test_pii_redaction_keeps_vins():
 
 def test_audit_plugin_is_observe_only():
     assert AuditPlugin().name == "platform_audit"
+
+
+class OverCapacityLlm(BaseLlm):
+    """A model that always answers 429, like Vertex AI when shared capacity runs out."""
+
+    model: str = "gemini-test"
+    requests: list = []
+
+    async def generate_content_async(self, llm_request, stream=False):
+        self.requests.append(llm_request)
+        raise errors.ClientError(429, {"error": {"code": 429, "message": "Resource exhausted. Please try again later.",
+                                                 "status": "RESOURCE_EXHAUSTED"}})
+        yield  # pragma: no cover  (makes this an async generator)
+
+
+async def test_model_429_becomes_a_detailed_honest_reply(app, caplog, monkeypatch):
+    monkeypatch.setenv("MODEL_RETRY_ATTEMPTS", "4")
+    monkeypatch.setenv("VERTEX_SHARED_REQUEST_TYPE", "priority")
+    llm = OverCapacityLlm(requests=[])
+    app.root_agent.model = llm
+    with caplog.at_level(logging.ERROR, logger="platform.model"):
+        events, _ = await run_turn(InMemoryRunner(app=app), "hello")
+
+    http = llm.requests[0].config.http_options
+    assert http.retry_options.attempts == 4 and 429 in http.retry_options.http_status_codes
+    assert http.headers["X-Vertex-AI-LLM-Shared-Request-Type"] == "priority"
+
+    reply = " ".join(p.text for e in events if e.content for p in e.content.parts or [] if p.text)
+    assert "over capacity" in reply and "429" in reply and "after 4 attempts" in reply
+
+    record = json.loads(next(r.getMessage() for r in caplog.records if r.name == "platform.model"))
+    assert record["kind"] == "model_error" and record["code"] == 429
+    assert record["agent"] == "warranty_desk" and record["model"] == "gemini-test" and record["attempts"] == 4
+    assert record["error_id"] in reply, "the reply's reference must find the log record"
+    assert any("GOOGLE_CLOUD_LOCATION=global" in h for h in record["hints"])
+
+
+async def test_non_capacity_model_errors_still_raise():
+    from platform_kit.resilience import handle_model_error
+
+    ctx = type("Ctx", (), {"agent_name": "a", "session": None, "invocation_id": "i"})()
+    request = type("Req", (), {"config": None, "model": "m"})()
+    assert await handle_model_error(ctx, request, errors.ClientError(400, {"error": {"code": 400}})) is None
+    assert await handle_model_error(ctx, request, ValueError("bug")) is None
+
+
+def test_parts_agent_has_the_model_policy():
+    from parts_agent.agent import root_agent
+    from platform_kit.resilience import ensure_request_policy, handle_model_error
+
+    assert root_agent.before_model_callback is ensure_request_policy
+    assert root_agent.on_model_error_callback is handle_model_error

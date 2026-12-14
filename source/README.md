@@ -48,6 +48,7 @@ cases that must refuse, a guardrail block, a human confirmation and an adjuster 
 |---|---|
 | [docs/architecture.md](../docs/architecture.md) | Diagrams for five perspectives: architect, engineer, prompt developer, evaluation loop, business user |
 | [docs/run-locally.md](../docs/run-locally.md) | Start order, copy/paste conversations with expected results, REST examples, troubleshooting |
+| [docs/evaluation.md](../docs/evaluation.md) | Eval levels (tool, agent, workflow, end to end), why each metric, reading results, fixing failures |
 | [docs/observability.md](../docs/observability.md) | What to look for in events, state, traces and the audit log |
 | [docs/configuration.md](../docs/configuration.md) | Every environment variable, manifest field and code constant |
 | [docs/tasks.md](../docs/tasks.md) | Every `mise` task: what it does, what it writes, what it costs |

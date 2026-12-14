@@ -11,6 +11,8 @@ from typing import Any
 
 from google.adk.plugins import BasePlugin, GlobalInstructionPlugin, ReflectAndRetryToolPlugin
 
+from platform_kit.resilience import ModelResiliencePlugin
+
 AUDIT_LOGGER = "platform.audit"
 log = logging.getLogger(AUDIT_LOGGER)
 
@@ -78,6 +80,7 @@ def default_plugins() -> list[BasePlugin]:
     """What the platform attaches to every use-case App. Order matters: first plugin runs first."""
     plugins: list[BasePlugin] = [
         AuditPlugin(),
+        ModelResiliencePlugin(),   # retries 429/5xx with backoff; logs and reports what's left
         ClaimPolicyPlugin(),
         PiiRedactionPlugin(),
         ReflectAndRetryToolPlugin(max_retries=2),

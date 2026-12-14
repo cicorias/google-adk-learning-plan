@@ -81,6 +81,11 @@ These are small facts about how Google ADK for Python (2.16.x) actually behaves.
 
 - **A2A has been stable since 2.14.** With a2a-sdk 1.x, the agent card advertises protocol `1.0` at `/.well-known/agent-card.json`. *(ran)*
 - **The `port` passed to `to_a2a(agent, port=...)` is only written into the card.** It must match the port uvicorn actually listens on. *(src)*
+- **The Gen AI SDK doesn't retry by default.** With no `retry_options`, `retry_args()` stops after one attempt, so one `429 RESOURCE_EXHAUSTED` fails the turn. Setting `llm_request.config.http_options.retry_options` in a `before_model_callback` works per request (the SDK reads it on every call); `platform_kit/resilience.py` does that. *(src: `google/genai/_api_client.py` `retry_args`, line ~2043; ran)*
+- **`adk eval`'s retries only cover its own process.** It adds `EnsureRetryOptionsPlugin` (7 attempts, 5 s initial delay) to the agent under test and uses the same policy for judges and the simulator. A remote agent behind A2A keeps its own policy: in our runs the parts agent made one attempt and failed while everything in the eval process recovered. *(src: `evaluation/_retry_options_utils.py`; seen in logs)*
+- **The 429 body carries no detail**: just "Resource exhausted. Please try again later." ADK prepends a docs link (`_ResourceExhaustedError`). Agent, model, location and attempts have to come from your own `on_model_error_callback`. Returning an `LlmResponse` from it replaces the error with that reply. *(ran)*
+- **Only `gemini-3.5-flash` and `gemini-3.5-flash-lite` answered in our test project**; `gemini-2.5-*`, `gemini-3-*` and `gemini-3.5-pro` returned 404. Check before pinning a judge model. *(ran, 2026-12-13)*
+- **`RemoteA2aAgent` waits up to 600 seconds by default** (`DEFAULT_TIMEOUT`). A stalled remote agent, for example one stuck behind a Gemini 429, holds the caller's whole turn that long; pass a shorter `timeout`. *(src: `a2a/agent/_remote_a2a_agent.py`; seen in eval runs)*
 - **`to_a2a` returns a plain Starlette app**, so it gets no automatic server span. Wrap it in OpenTelemetry's ASGI middleware to join incoming traces. *(src)*
 - **ADK never injects `traceparent` on A2A calls itself.** On Agent Runtime it auto-instruments httpx. On Cloud Run or GKE, call `HTTPXClientInstrumentor().instrument()` yourself. *(src)*
 - **To authenticate A2A calls (e.g. Cloud Run ID tokens), pass `a2a_client_factory=ClientFactory(ClientConfig(httpx_client=httpx.AsyncClient(auth=...), streaming=False))`.** ADK's own default sets `streaming=False`, while a2a-sdk's `ClientConfig` defaults to `True`. The old `httpx_client=` argument is deprecated. *(src)*
@@ -129,6 +134,12 @@ These are small facts about how Google ADK for Python (2.16.x) actually behaves.
 
 - **`adk eval` exits with code 1 on any failed case**, so it can be used directly as a CI gate. *(src)*
 - **`adk test` replays recorded LLM responses through a mock model.** It is deterministic and needs no network. `--rebuild` re-records. *(src)*
+- **`NOT_EVALUATED` doesn't fail a case.** When the judge model call fails (a 404 for a model the project can't reach), the metric reports `NOT_EVALUATED` and the case can still pass. Treat it as a broken run on any case that has a reference. *(ran; src: `local_eval_service.py`)*
+- **`tool_trajectory_avg_score` compares arguments exactly, even with `IN_ORDER`.** An expected free-text argument (a sub-agent's `request`) never matches. Set `ignore_args: true` and check arguments with `tool_parameter_match`, whose `args_matcher` takes per-argument matchers: `exact`, `casefold`, `numeric` (with `tolerance`), `contains`, `ignore` and `semantic`. *(ran; src: `trajectory_evaluator.py`, `tool_args_matcher/`)*
+- **`IN_ORDER` can't forbid a call.** Extra calls are allowed, so "never call `submit_claim`" needs a rubric (`rubric_based_tool_use_quality_v1`) or a check in code. *(src)*
+- **Rubrics are judged one invocation at a time.** A rubric like "check_coverage before submit_claim" fails on turn 2 of a two-turn case because the judge can't see turn 1. Scope rubrics to "in this turn". Case-level `rubrics` are copied to every invocation and filtered by `type` (`TOOL_USE_QUALITY`, `FINAL_RESPONSE_QUALITY`). *(ran; src: `rubric_based_evaluator.py`, `local_eval_service.py`)*
+- **`adk eval` can't answer `adk_request_confirmation`.** A turn that pauses for tool confirmation ends with no final response, so response metrics score 0. Lift the threshold for eval runs (`scripts/evals.py` does) and test the pause offline. *(ran)*
+- **Efficiency metrics come for free.** `tool_call_count_v1`, `inference_call_count_v1`, `token_usage_v1` and `invocation_duration_v1` are reported as `INFORMATIONAL` on every case without being configured, and never fail it. *(ran)*
 - **Some metrics call the Agent Platform eval service** and need project credentials: `safety_v1`, `response_evaluation_score` and the `multi_turn_*` metrics. *(src)*
 
 ## Models

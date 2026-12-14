@@ -38,6 +38,21 @@ Use cases ask for a model *class*; the platform maps classes to models (`platfor
 | `PARTS_MODEL` | `WARRANTY_MODEL` | The shared parts agent's model; the slowest hop in traces, so a good first knob for latency |
 | `ANTHROPIC_API_KEY` | empty | Only for `litellm:` Claude |
 
+### Model resilience: 429s and overload (`platform_kit/resilience.py`)
+
+Without these, the Gen AI SDK makes **one** attempt, and a single `429 RESOURCE_EXHAUSTED` fails the turn. The
+platform plugin `ModelResiliencePlugin` (desk and manifest app) and the parts agent's own callbacks apply them to
+every model request. Why and how to read the errors: [evaluation.md § 9](evaluation.md#9-429-resource_exhausted-where-it-comes-from-and-what-to-do).
+
+| Variable | Default | Effect |
+|---|---|---|
+| `MODEL_RETRY_ATTEMPTS` | `5` | Attempts per model call, including the first, on 408/429/500/502/503/504. `1` disables retries |
+| `MODEL_RETRY_INITIAL_DELAY` | `2.0` | Seconds before the first retry; doubles each time, with up to 1 s of jitter |
+| `MODEL_RETRY_MAX_DELAY` | `30.0` | Cap on one wait. With the defaults a call gives up after about 30 s of waiting |
+| `VERTEX_SHARED_REQUEST_TYPE` | empty | `priority` sends `X-Vertex-AI-LLM-Shared-Request-Type: priority` (Priority PayGo, billed at a higher rate; Vertex AI only) |
+| `GOOGLE_CLOUD_LOCATION` | `global` | Keep `global`: Vertex routes each request to a region with capacity, the cheapest 429 fix |
+| `MODEL_FALLBACK` | empty | After the retries, fail over to another model (above) |
+
 ### Use-case behaviour
 
 | Variable | Default | Effect | Applies to |
@@ -56,6 +71,8 @@ Use cases ask for a model *class*; the platform maps classes to models (`platfor
 | `DMS_MCP_URL` | empty | Empty: the desk spawns the DMS MCP server as a **stdio** subprocess. Set (`http://127.0.0.1:8100/mcp`): Streamable HTTP, sending an ID token when one is available |
 | `LABOR_API_URL` | `http://127.0.0.1:8300` | Base URL substituted into the labor OpenAPI spec |
 | `PARTS_AGENT_URL` | `http://127.0.0.1:8200` | Where the parts agent's A2A card is fetched (`/.well-known/agent-card.json`) |
+| `PARTS_MAX_TOOL_CALLS` | `6` | Parts agent: tool calls allowed per A2A request before tools return "limit reached" (stops guessing loops) |
+| `PARTS_TIMEOUT_S` | `120` | httpx timeout for the desk's A2A calls (ADK's default is 600 s). It limits how long the stream may go **silent**, not the call's total length: a remote that keeps sending events can run longer |
 | `OEM_CLAIMS_URL` | `http://127.0.0.1:8400` | The OEM claims API (only used with OAuth below) |
 | `PUBLIC_HOST`, `PUBLIC_PORT`, `PUBLIC_PROTOCOL` | `127.0.0.1`, `8200`, `http` | What the parts agent writes into its own A2A card (set by `deploy:release` on Cloud Run) |
 
@@ -103,6 +120,9 @@ completes the consent flow and sends the result back).
 | `ALLOW_ORIGINS` | Comma-separated CORS origins |
 | `TREE` | `final` (default) or `capstone`: which tree the deploy tasks ship |
 | `ADK_EVAL_STORAGE_URI` | Default `--storage` for `mise run eval` |
+| `EVAL_PARALLELISM` | Default `--parallelism` for `mise run eval` (2; ADK's own default is 4) |
+| `EVAL_JUDGE_MODEL`, `EVAL_SIMULATOR_MODEL` | Replace the judge / user-simulator models in `test_config.json` for one run |
+| `EVAL_CONFIRM_ABOVE_USD` | Confirmation threshold during evals (default 1e9: `adk eval` can't answer the pause) |
 | `AGENTS_CLI_AGENT` | Default coding agent for `mise run setup` skills |
 | `AGENTS_CLI_TELEMETRY` | `0` opts out of agents-cli usage telemetry |
 
