@@ -47,16 +47,20 @@ Day arguments accept `1`…`10`, `03`, `day03`, `capstone` (lesson 11) and `fina
 ## Setup
 
 ### `setup`
-`mise install` (Python 3.14, uv, Node 24, gcloud, Terraform from `mise.toml`), then `scripts/bootstrap.py`:
+`mise install` (Python 3.14, uv, Node 24, gcloud, Terraform from `mise.toml`), then `scripts/bootstrap.py`.
+The script is stdlib-only and runs with `uv run --no-project`, so its own `uv sync` is the first command to touch
+the package index:
 
-1. `uv sync`: creates `.venv/` from `uv.lock`.
+1. `uv sync`: creates `.venv/` from `uv.lock`. Tried up to 4 times, because package mirrors can return 404 for a
+   file they list until they have cached it.
 2. Copies `.env.example` to `.env` **only if `.env` doesn't exist**.
 3. `uvx google-agents-cli setup --skip-auth --workspace --agent claude-code`: installs the ADK skills into
-   `.claude/skills/`. A failure here is reported but doesn't stop setup.
+   `.claude/skills/`. Also tried up to 4 times; a failure is reported but doesn't stop setup.
 4. `labs:check` (reports drift; doesn't fail setup).
 
-Options (`uv run scripts/bootstrap.py --help`): `--agent cursor` (repeatable, or `all`), `--global-skills` (user
-scope instead of this repo), `--skip-agents-cli`, `--skills-only`. `AGENTS_CLI_AGENT` sets the default agent.
+Options (`uv run --no-project scripts/bootstrap.py --help`): `--agent cursor` (repeatable, or `all`),
+`--global-skills` (user scope instead of this repo), `--skip-agents-cli`, `--skills-only`.
+`AGENTS_CLI_AGENT` sets the default agent.
 
 ### `setup:skills`
 Only step 3 above. Use it to add skills for another coding agent: `mise run setup:skills -- --agent cursor`.
