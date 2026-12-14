@@ -16,11 +16,11 @@ UV_PYTHON = "3.14"
 # ------------------------------------------------------------------------------------------------ setup
 [tasks.setup]
 description = "Install tools, sync Python deps, set up agents-cli + ADK skills (Claude Code), check labs"
-run = ["mise install", "uv run scripts/bootstrap.py"]
+run = ["mise install", "uv run --no-project scripts/bootstrap.py"]
 
 [tasks."setup:skills"]
 description = "Re-run agents-cli setup only (e.g. -- --agent cursor)"
-run = "uv run scripts/bootstrap.py --skills-only"
+run = "uv run --no-project scripts/bootstrap.py --skills-only"
 
 [tasks."setup:gcloud"]
 description = "Vertex via ADC: login, project, billing check, enable API, ADC + quota project, .env: -- [--project ID]"

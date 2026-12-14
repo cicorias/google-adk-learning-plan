@@ -1,12 +1,15 @@
 """One-time setup: Python deps, .env, agents-cli + ADK skills for your coding agent, generated labs.
 
-    uv run scripts/bootstrap.py                         # skills for Claude Code (default), workspace scope
-    uv run scripts/bootstrap.py --agent cursor --agent claude-code
-    uv run scripts/bootstrap.py --global-skills         # install skills for your user instead of this repo
-    uv run scripts/bootstrap.py --skip-agents-cli       # Python only
-    uv run scripts/bootstrap.py --skills-only           # agents-cli + skills only
+    uv run --no-project scripts/bootstrap.py                     # skills for Claude Code (default), workspace scope
+    uv run --no-project scripts/bootstrap.py --agent cursor --agent claude-code
+    uv run --no-project scripts/bootstrap.py --global-skills     # install skills for your user instead of this repo
+    uv run --no-project scripts/bootstrap.py --skip-agents-cli   # Python only
+    uv run --no-project scripts/bootstrap.py --skills-only       # agents-cli + skills only
 
 Tools (python, uv, node, gcloud, terraform) come from mise.toml: run `mise install` first (mise run setup does).
+
+The script is stdlib-only and runs with --no-project, so its own `uv sync` (retried) is the first to touch the index.
+Package mirrors can return 404 for a file they list until they have cached it, and then serve it on the next try.
 """
 from __future__ import annotations
 
@@ -14,8 +17,23 @@ import argparse
 import os
 import shutil
 import sys
+import time
 
 from _common import ROOT, run
+
+ATTEMPTS = 4
+
+
+def run_retried(cmd: list[str], what: str) -> int:
+    """Run cmd up to ATTEMPTS times: lagging package mirrors fail on files they haven't cached yet."""
+    for attempt in range(1, ATTEMPTS + 1):
+        rc = run(cmd, cwd=ROOT, check=False)
+        if rc == 0 or attempt == ATTEMPTS:
+            return rc
+        delay = 2 * attempt
+        print(f"   {what} failed (exit {rc}); retrying in {delay}s ({attempt + 1}/{ATTEMPTS})", file=sys.stderr)
+        time.sleep(delay)
+    return rc
 
 
 def main() -> None:
@@ -29,7 +47,9 @@ def main() -> None:
 
     if not args.skills_only:
         print("== Python environment (uv)")
-        run(["uv", "sync"], cwd=ROOT)
+        rc = run_retried(["uv", "sync"], "uv sync")
+        if rc != 0:
+            raise SystemExit(rc)
 
     env_file, example = ROOT / ".env", ROOT / ".env.example"
     if not args.skills_only and not env_file.exists() and example.exists():
@@ -46,7 +66,7 @@ def main() -> None:
             cmd.append("--workspace")
         for a in agents:
             cmd += ["--agent", a]
-        rc = run(cmd, cwd=ROOT, check=False)
+        rc = run_retried(cmd, "agents-cli setup")
         if rc != 0:
             print("   agents-cli setup failed; retry later with: mise run setup:skills", file=sys.stderr)
 

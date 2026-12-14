@@ -43,6 +43,23 @@ arguments go after `--`. `mise run lint` runs ruff, and `mise run ci` runs every
 every tree's offline tests). Deploying creates billable resources; `mise run deploy:destroy` removes them
 ([docs/deploy.md](docs/deploy.md)).
 
+### Behind a package mirror
+
+If your uv config sends installs through a company mirror or proxy (for example `index-url` in
+`~/.config/uv/uv.toml`), uv ignores the PyPI sources in `uv.lock` and resolves against the mirror instead.
+`mise run setup` is built to cope with that:
+
+- **Mirrors lag PyPI** by a week or two. `pyproject.toml` therefore allows `google-adk>=2.16.0,<2.17`, so a mirror
+  that doesn't have the newest release yet still resolves. Every lesson passes on 2.16.0 and 2.16.1.
+- **Mirrors can return 404 for a file they list** until they have fetched and cached it, and serve it on the next
+  request. Setup retries `uv sync` and the agents-cli step up to 4 times. If it still fails, run `mise run setup`
+  again.
+- **uv rewrites `uv.lock` with the mirror's URLs.** Don't commit that: `uv.lock` must resolve from PyPI for
+  everyone else and for CI. Discard it with `git checkout -- uv.lock`, or hide it locally with
+  `git update-index --skip-worktree uv.lock` (undo with `--no-skip-worktree` before changing dependencies on purpose).
+
+More detail in [TIPS.md](TIPS.md#tooling) and [docs/tasks.md](docs/tasks.md#setup).
+
 ## The running sample
 
 The labs build one **automotive warranty claim** use case:
