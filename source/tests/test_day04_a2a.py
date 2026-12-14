@@ -35,3 +35,14 @@ def test_tenant_metadata_forwards_identity():
     ctx = SimpleNamespace(user_id="dealer-7", session=SimpleNamespace(id="s-1"))
     meta = remote.tenant_metadata(ctx, None, tenant="oem-test")
     assert meta == {"tenant_id": "oem-test", "user_id": "dealer-7", "session_id": "s-1"}
+
+
+def test_parts_agent_caps_tool_calls_per_request(monkeypatch):
+    from parts_agent.agent import root_agent, tool_budget
+
+    monkeypatch.setenv("PARTS_MAX_TOOL_CALLS", "3")
+    ctx = type("Ctx", (), {"state": {}})()
+    results = [tool_budget(None, {}, ctx) for _ in range(5)]
+    assert results[:3] == [None, None, None]
+    assert all("limit" in r["error"] for r in results[3:])
+    assert root_agent.before_tool_callback is tool_budget

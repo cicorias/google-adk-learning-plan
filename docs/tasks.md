@@ -154,8 +154,9 @@ Prints a unified diff from a lesson's `start/` to its `solution/`, and the numbe
 
 ### `eval`
 `adk eval` with the tree's eval set and `test_config.json`. **Exits non-zero if any case fails**, which is what
-makes it a gate. 🤖 It calls the model for every case, plus the LLM judge (`gemini-2.5-flash`, 3 samples) and the
-user simulator, so it costs real tokens.
+makes it a gate. 🤖 It calls the model for every case, plus the LLM judges (`gemini-3.5-flash`, 3 samples) and
+the user simulator (`gemini-3.5-flash-lite`), so it costs real tokens. It lifts `CONFIRM_ABOVE_USD` for the run (`EVAL_CONFIRM_ABOVE_USD`),
+because `adk eval` can't answer a confirmation pause. Metrics, cases and how to read results: [evaluation.md](evaluation.md).
 
 | Option | Effect |
 |---|---|
@@ -163,6 +164,10 @@ user simulator, so it costs real tokens.
 | `--num-runs N` | Repeat every case N times (default 1; the deploy gate uses the manifest's `num_runs: 3`) |
 | `--manifest` | Evaluate the **manifest-built** app and the use-case bundle's eval set, as deploy does |
 | `--storage gs://…` | Keep results in a bucket (`ADK_EVAL_STORAGE_URI`) |
+| `--parallelism N` | Cases run at once (default 2, `EVAL_PARALLELISM`). Lower it if you see 429s |
+
+`EVAL_JUDGE_MODEL` and `EVAL_SIMULATOR_MODEL` swap the judge or simulator model for one run without editing
+`test_config.json`, for example to put the judge on another model's quota ([evaluation.md § 9](evaluation.md#9-429-resource_exhausted-where-it-comes-from-and-what-to-do)).
 
 Start `mise run services -- final` first: the eval runs the real tools.
 

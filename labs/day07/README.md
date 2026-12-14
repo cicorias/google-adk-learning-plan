@@ -10,7 +10,7 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 
 ## Tasks (TODOs in `start/`)
 
-- [ ] `agents/warranty_claim/agent.py:78` If an OEM OAuth client is configured, submit through the OEM claims API instead of the local tool.
+- [ ] `agents/warranty_claim/agent.py:84` If an OEM OAuth client is configured, submit through the OEM claims API instead of the local tool.
 - [ ] `agents/warranty_claim/tools.py:34` Service-to-service identity: send a Google ID token for the DMS audience when calling it over HTTP.
 - [ ] `agents/warranty_claim/tools.py:82` When an OEM OAuth client is configured, submit through the OEM claims API as the dealer (3-legged OAuth).
 - [ ] `platform_kit/auth.py:34` Build an OAuth2 authorization-code scheme (Entra endpoints if <PREFIX>_ENTRA_TENANT is set) and an OAUTH2 AuthCredential.

@@ -13,7 +13,7 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 - [ ] `platform_kit/manifest.py:154` Models are platform policy: set every LlmAgent's model from manifest.models (default + overrides).
 - [ ] `platform_kit/manifest.py:156` Inject catalog toolsets (manifest.tools) and A2A agents (manifest.a2a) into the root agent.
 - [ ] `platform_kit/manifest.py:162` Return the App: tenant-qualified name, platform plugins from policies.plugins_for(manifest).
-- [ ] `platform_kit/policies.py:38` Map the claim_ceiling and pii_redaction guardrails to ClaimPolicyPlugin / PiiRedactionPlugin.
+- [ ] `platform_kit/policies.py:39` Map the claim_ceiling and pii_redaction guardrails to ClaimPolicyPlugin / PiiRedactionPlugin.
 - [ ] `services/entry.py:57` Write a one-package agents dir: <tmp>/<app_name>/{__init__.py, agent.py} where agent.py calls build_app.
 
 ## Commands

@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     # @end
     # @lab 4 keep
     parts_agent_url: str = "http://127.0.0.1:8200"
+    parts_timeout_s: float = 120.0              # A2A httpx timeout (ADK default 600 s); bounds silence, not total time
     # @end
     # @lab 7 keep
     oem_claims_url: str = "http://127.0.0.1:8400"

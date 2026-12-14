@@ -11,7 +11,7 @@ Background facts and gotchas: [TIPS.md](../../TIPS.md).
 ## Tasks (TODOs in `start/`)
 
 - [ ] `agents/claim_flow_yaml/root_agent.yaml:7` Declare the chain START -> parse -> enrich -> [checks in parallel] -> join -> decide.
-- [ ] `agents/warranty_claim/agent.py:81` Resolve models through platform model classes ("fast", "reasoning"), with settings.model as default.
+- [ ] `agents/warranty_claim/agent.py:87` Resolve models through platform model classes ("fast", "reasoning"), with settings.model as default.
 - [ ] `agents/warranty_claim/tools.py:95` Factories for YAML agents: `tools: [{name: warranty_claim.tools.dms_from_config, args: {...}}]`.
 - [ ] `agents/warranty_claim_yaml/claim_intake.yaml:7` Reference the ClaimDraft pydantic model as the output schema and store it in claim_draft.
 - [ ] `agents/warranty_claim_yaml/coverage_explainer.yaml:3` Use the platform's "reasoning" model class (set MODEL_REASONING=claude-sonnet-4-6 to route to Claude).

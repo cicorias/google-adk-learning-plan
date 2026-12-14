@@ -6,6 +6,7 @@ Start with **[run-locally.md](run-locally.md)** to see the system work. Read the
 |---|---|
 | [architecture.md](architecture.md) | Understand the system from your role: architect, engineer, prompt developer, evaluation owner or business user |
 | [run-locally.md](run-locally.md) | Start everything in the right order and try passing and failing conversations |
+| [evaluation.md](evaluation.md) | Know why each eval case and metric exists, read a result, and decide what to fix |
 | [observability.md](observability.md) | Know what to look for in events, state, traces and the audit log |
 | [configuration.md](configuration.md) | Find the environment variable, manifest field or constant behind a behaviour |
 | [tasks.md](tasks.md) | Know exactly what a `mise run …` task does, writes or costs before you run it |

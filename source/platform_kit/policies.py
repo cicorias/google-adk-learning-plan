@@ -19,15 +19,16 @@ BANNED = [
 
 
 def plugins_for(manifest: Any) -> list:
-    """Audit is always first and not optional; the rest come from the manifest's guardrail list."""
+    """Audit and model resilience are always on; the rest come from the manifest's guardrail list."""
     import os
 
     from google.adk.plugins import GlobalInstructionPlugin, ReflectAndRetryToolPlugin
 
     from platform_kit.plugins import AuditPlugin, ClaimPolicyPlugin, PiiRedactionPlugin
+    from platform_kit.resilience import ModelResiliencePlugin
 
     chosen = set(manifest.policies.guardrails)
-    plugins: list = [AuditPlugin()]
+    plugins: list = [AuditPlugin(), ModelResiliencePlugin()]
     if "model_armor" in chosen and os.getenv("MODEL_ARMOR_PROMPT_TEMPLATE"):
         from google.adk.integrations.model_armor import ModelArmorConfig, ModelArmorPlugin
         t = os.environ["MODEL_ARMOR_PROMPT_TEMPLATE"]

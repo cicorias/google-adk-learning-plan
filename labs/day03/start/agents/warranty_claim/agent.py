@@ -21,6 +21,8 @@ Model = str | BaseLlm
 INSTRUCTION_PARTS = [
     "You help dealership service advisors file warranty claims for vehicles.",
     "Use claim_intake to turn the advisor's message into a structured draft. Current draft: {claim_draft?}",
+    "Always finish your turn with a reply to the advisor in plain sentences, never raw JSON. If the draft is missing "
+    "a detail you need, such as mileage, ask for it.",
     # TODO(lab 3): Tell the model how to use the DMS, labor-time and submit tools.
     "Confirm the VIN, component, amount and labor operation with the advisor before submitting.",
 ]
