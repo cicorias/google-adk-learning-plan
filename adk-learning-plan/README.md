@@ -1,7 +1,7 @@
 # ADK Zero-to-Hero: a 10-day plan for platform architects
 
 **Audience:** cloud and agent architects designing a multi-tenant agent hosting platform on GCP.
-**Running sample:** automotive warranty claim creation.
+**Running sample:** automotive warranty claim creation. The scenario and its data are fictitious and written from public sources; any resemblance to real systems, companies or processes is coincidental ([DISCLAIMER.md](../DISCLAIMER.md)).
 **Time:** 10 working days of 2–3 hrs each, plus a 2-day capstone that can be squeezed into 1.
 
 **Verified against:** `google-adk` **2.16.1** (PyPI, released 2026-12-09), installed and read at source level; [adk.dev](https://adk.dev); [github.com/google/adk-python](https://github.com/google/adk-python) (CHANGELOG.md on `main`); Google Cloud docs. Checked on **2026-12-10**. Code marked ✅ was executed against 2.16.1 (tool and function paths, without a live LLM call). Everything else was checked against source signatures.

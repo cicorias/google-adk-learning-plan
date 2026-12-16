@@ -1,0 +1,78 @@
+/* Styles for the overview PDF (scripts/build_overview.py). Printed by headless Chrome at US Letter. */
+@font-face { font-family: "Kalam"; font-weight: 400; src: url("fonts/Kalam-Regular.ttf"); }
+@font-face { font-family: "Kalam"; font-weight: 700; src: url("fonts/Kalam-Bold.ttf"); }
+
+@page {
+  size: Letter;
+  margin: 0.6in 0.65in 0.7in;
+  @bottom-left { content: "ADK zero to hero · learning plan and reference architecture"; font: 7.5pt "Lato", "Helvetica", sans-serif; color: #9ca3af; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "Lato", "Helvetica", sans-serif; color: #9ca3af; }
+}
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+
+:root { --ink: #1f2937; --muted: #6b7280; --blue: #1c64d6; --line: #e5e7eb; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Lato", "Ubuntu Sans", "Helvetica Neue", Arial, sans-serif; font-size: 9.6pt; line-height: 1.45;
+       color: var(--ink); margin: 0; }
+section { break-before: page; }
+section:first-child { break-before: auto; }
+
+h1, h2, h3 { font-family: "Kalam", "Lato", sans-serif; font-weight: 700; line-height: 1.15; color: #111827; }
+h1 { font-size: 23pt; margin: 0 0 6pt; display: table; padding: 0 4pt;
+     background: linear-gradient(transparent 58%, #fff1a8 58%, #fff1a8 92%, transparent 92%); }
+h2 { font-size: 14.5pt; margin: 14pt 0 4pt; color: #1e3a5f; }
+h3 { font-size: 12pt; margin: 0 0 4pt; }
+p { margin: 4pt 0 6pt; }
+.lead { font-size: 10.6pt; color: #374151; margin-bottom: 8pt; }
+.small { font-size: 8.4pt; color: var(--muted); }
+a { color: var(--blue); text-decoration: none; }
+ul, ol { margin: 3pt 0 6pt; padding-left: 15pt; }
+li { margin: 2pt 0; }
+code { font-family: "Ubuntu Sans Mono", "DejaVu Sans Mono", monospace; font-size: 0.9em; background: #f3f4f6;
+       padding: 0 2.5pt; border-radius: 3px; }
+pre { font-family: "Ubuntu Sans Mono", "DejaVu Sans Mono", monospace; font-size: 8.3pt; background: #1f2937;
+      color: #e5e7eb; padding: 8pt 10pt; border-radius: 6px; white-space: pre-wrap; margin: 6pt 0 8pt; }
+
+figure { margin: 6pt 0 10pt; break-inside: avoid; }
+figcaption { font-size: 8.4pt; color: var(--muted); margin-top: 3pt; font-style: italic; }
+svg.sk { width: 100%; height: auto; display: block; }
+svg.sk text[data-f="hand"] { font-family: "Kalam", cursive; }
+svg.sk text[data-f="mono"] { font-family: "Ubuntu Sans Mono", "DejaVu Sans Mono", monospace; }
+svg.sk text.halo { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round; }
+
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 8.8pt; break-inside: auto; }
+th { text-align: left; font-weight: 700; color: #374151; border-bottom: 1.5pt solid #374151; padding: 4pt 6pt; }
+td { border-bottom: 0.6pt solid var(--line); padding: 4pt 6pt; vertical-align: top; }
+tr { break-inside: avoid; }
+table.kv thead { display: none; }
+table.kv td:first-child { font-weight: 700; width: 18%; white-space: nowrap; }
+table.days td:first-child { font-family: "Kalam", sans-serif; font-weight: 700; font-size: 11pt; color: var(--blue);
+                            white-space: nowrap; width: 7%; }
+table.days td:nth-child(2) { font-weight: 700; width: 22%; }
+table.compact { font-size: 8.5pt; }
+table.compact td { padding: 3pt 5pt; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin: 6pt 0; }
+.cols.three { grid-template-columns: 1fr 1fr 1fr; }
+.panel { border: 1.2pt solid #d1d5db; border-radius: 8px; padding: 8pt 10pt; break-inside: avoid; }
+.panel ul, .panel ol { padding-left: 13pt; }
+.tint-blue { background: #f1f6fe; border-color: #b9d0f6; }
+.tint-green { background: #f0f9f2; border-color: #b4dcbd; }
+.tint-orange { background: #fff6ee; border-color: #f5c9a6; }
+ol.recs li { margin: 4pt 0; }
+
+/* cover */
+.cover { padding-top: 0.35in; }
+.cover .kicker { font: 700 9pt "Lato", sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--blue); }
+.cover .title { font-size: 36pt; background: none; padding: 0; margin: 8pt 0 10pt; line-height: 1.05; }
+.cover .subtitle { font-size: 13pt; color: #374151; max-width: 6in; margin-bottom: 12pt; }
+.chips span { display: inline-block; font: 700 8.5pt "Lato", sans-serif; color: #1e3a5f; background: #e7effd;
+              border: 1pt solid #b9d0f6; border-radius: 999px; padding: 2pt 9pt; margin: 0 5pt 0 0; }
+.cover svg.sk { margin: 0.3in 0 0.2in; }
+.facts { font-size: 8.6pt; color: var(--muted); margin-bottom: 14pt; }
+.disclaimer { font-size: 8.4pt; color: #4b5563; background: #f9fafb; border: 1pt solid #e5e7eb;
+              border-left: 4pt solid #a07800; border-radius: 6px; padding: 8pt 10pt; }
+.disclaimer.big { font-size: 9.2pt; }
+.cover h2.inside { font-size: 12pt; margin: 4pt 0 0; }
+.cover table { margin-bottom: 12pt; }

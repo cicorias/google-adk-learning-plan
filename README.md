@@ -2,6 +2,8 @@
 
 A study plan and lab workspace for Google's **Agent Development Kit (ADK) for Python**. It is written for architects designing a multi-tenant agent hosting platform on Google Cloud.
 
+- **[Overview PDF](docs/adk-learning-plan-overview.pdf)**: the plan, the architecture and the local and Google Cloud
+  deployments on 14 pages with diagrams, for technology leaders and engineers getting started.
 - **[The 10-day plan](adk-learning-plan/README.md)**: objectives, reading, a lab, a quiz and platform implications for each day, plus a capstone and a gap list.
 - **[Labs](labs/README.md)**: a `start/` and a `solution/` for every lesson, building one running sample.
 - **[Full solution](solution/README.md)**: everything put together, including the manifest-driven Cloud Run deploy.
@@ -69,7 +71,7 @@ The labs build one **automotive warranty claim** use case:
 - **platform-owned** plugins for audit, policy, PII and telemetry;
 - a **manifest-driven** deployment to Cloud Run with tracing, an eval gate and a canary.
 
-All names, VINs, part numbers and endpoints are fictitious sample data.
+All names, VINs, part numbers and endpoints are fictitious sample data. See [Disclaimer](#disclaimer).
 
 ## Repository layout
 
@@ -80,6 +82,7 @@ All names, VINs, part numbers and endpoints are fictitious sample data.
 | `labs/dayNN/{start,solution}`, `labs/capstone/` | Generated from `source/` by `mise run labs:generate`. |
 | `solution/` | Generated: the full final solution, clean and runnable. |
 | `docs/` | How the final solution works and how to run, observe, configure, deploy and tear it down. |
+| `docs/adk-learning-plan-overview.pdf` | The overview PDF. `mise run overview` rebuilds it from `scripts/build_overview.py`. |
 | `scripts/*.py` | Every mise task, as portable Python run through uv. |
 | `mise.toml`, `pyproject.toml`, `uv.lock` | Toolchain, tasks and dependencies (`google-adk>=2.16.0,<2.17`, locked to 2.16.1). |
 | `.mcp.json` | Registers the adk-docs MCP server for Claude Code. |
@@ -92,8 +95,20 @@ All names, VINs, part numbers and endpoints are fictitious sample data.
 
 Verified on **2026-12-10** against `google-adk` **2.16.1**, [adk.dev](https://adk.dev) and [google/adk-python](https://github.com/google/adk-python). ADK changes quickly: 2.0 replaced workflow agents with graph `Workflow`s, and Agent Engine was renamed Agent Runtime. Items marked Preview or Deprecated in the plan, and its "Things I couldn't fully verify" section, are the first to recheck.
 
+## Disclaimer
+
+**The sample is fictitious and everything here comes from public sources.** The warranty-claim scenario and all its
+organisations, dealers, people, VINs, part numbers, prices, coverage plans, business rules and endpoints are invented
+for teaching. Any resemblance to real systems, companies, products or business processes is coincidental.
+
+The material was written from Google's public ADK and Google Cloud documentation, the open-source
+[google/adk-python](https://github.com/google/adk-python) repository, and general, publicly available descriptions of
+how vehicle warranty and dealer service processes work across the industry. The repository contains no proprietary,
+confidential or non-public information from any organisation. Details: [DISCLAIMER.md](DISCLAIMER.md).
+
+This is an independent study guide. It is not affiliated with or endorsed by Google, or by any vehicle manufacturer
+or dealer.
+
 ## License
 
 [Apache-2.0](LICENSE)
-
-This is an independent study guide. It is not affiliated with or endorsed by Google.

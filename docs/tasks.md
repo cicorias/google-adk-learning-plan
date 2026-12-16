@@ -41,6 +41,7 @@ Day arguments accept `1`…`10`, `03`, `day03`, `capstone` (lesson 11) and `fina
 | [`deploy:destroy-services`](#deploydestroy-services) | ☁️ ⚠️ | — | deletes the Cloud Run services |
 | [`deploy:destroy`](#deploydestroy) | ☁️ ⚠️ | — | deletes everything `deploy:all` created |
 | [`page`](#page) | 💻 | — | `site/index.html` |
+| [`overview`](#overview) | 💻 | Chrome, Chromium or Edge | `docs/adk-learning-plan-overview.pdf`, `docs/overview/overview.html` |
 
 ---
 
@@ -281,3 +282,11 @@ Not removed: enabled APIs, Cloud Build's own staging bucket (`<project>_cloudbui
 
 ### `page`
 Renders `adk-learning-plan/README.md` into the self-contained `site/index.html` (for GitHub Pages).
+
+### `overview`
+Builds the overview PDF, `docs/adk-learning-plan-overview.pdf`: the plan, the architecture, and the local and Google
+Cloud deployments, for technology leaders and engineers getting started. `scripts/build_overview.py` holds the text
+and draws the whiteboard-style diagrams in code (`scripts/sketch.py`, with the Kalam font in `docs/overview/fonts/`),
+writes `docs/overview/overview.html`, then prints it with a headless Chrome, Chromium or Edge. Set `CHROME=/path` if
+none is on `PATH`; `-- --html` writes only the HTML. The text summarises the plan and `docs/`: update it when they
+change. It prints a warning if a diagram label no longer fits its box.
