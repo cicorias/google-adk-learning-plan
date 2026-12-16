@@ -1,6 +1,8 @@
 # Documentation for the final solution
 
-Start with **[run-locally.md](run-locally.md)** to see the system work. Read the others when you need them.
+For a 14-page overview with diagrams (plan, architecture, local and Google Cloud deployment), read
+**[adk-learning-plan-overview.pdf](adk-learning-plan-overview.pdf)**. Start with **[run-locally.md](run-locally.md)** to see the system
+work. Read the others when you need them.
 
 | Doc | Read it when you want to… |
 |---|---|
@@ -14,3 +16,5 @@ Start with **[run-locally.md](run-locally.md)** to see the system work. Read the
 
 Related: [SETUP.md](../SETUP.md) (model credentials), [TIPS.md](../TIPS.md) (ADK gotchas),
 [solution/README.md](../solution/README.md) (code layout), [the learning plan](../adk-learning-plan/README.md).
+
+All sample data is fictitious and the material comes from public sources only: see [DISCLAIMER.md](../DISCLAIMER.md).

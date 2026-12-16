@@ -1,7 +1,8 @@
 # Architecture: the warranty claim platform from five perspectives
 
 One system, five readers. Each section answers the question that reader asks first and ends with the files to read next.
-All names, VINs, part numbers and endpoints are fictitious sample data.
+All names, VINs, part numbers and endpoints are fictitious sample data; any resemblance to real systems or companies is
+coincidental ([DISCLAIMER.md](../DISCLAIMER.md)).
 
 | You are | Your question | Section |
 |---|---|---|

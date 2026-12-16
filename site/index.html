@@ -87,9 +87,9 @@ th,td{padding:6px 5px}
 <header class="band"><div class="wrap">
 <h1>ADK zero-to-hero: a 10-day plan for platform architects</h1>
 <div class="lede"><p><strong>Audience:</strong> cloud and agent architects designing a multi-tenant agent hosting platform on GCP.
-<strong>Running sample:</strong> automotive warranty claim creation.
+<strong>Running sample:</strong> automotive warranty claim creation. The scenario and its data are fictitious and written from public sources; any resemblance to real systems, companies or processes is coincidental (<a href="../DISCLAIMER.md">DISCLAIMER.md</a>).
 <strong>Time:</strong> 10 working days of 2–3 hrs each, plus a 2-day capstone that can be squeezed into 1.</p>
-<p><strong>Verified against:</strong> <code>google-adk</code> <strong>2.16.1</strong> (PyPI, released 2026-12-09), installed and read at source level; https://adk.dev; https://github.com/google/adk-python (CHANGELOG.md on <code>main</code>); Google Cloud docs. Checked on <strong>2026-12-10</strong>. Code marked <span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> was executed against 2.16.1 (tool and function paths, without a live LLM call). Everything else was checked against source signatures.</p>
+<p><strong>Verified against:</strong> <code>google-adk</code> <strong>2.16.1</strong> (PyPI, released 2026-12-09), installed and read at source level; <a href="https://adk.dev">adk.dev</a>; <a href="https://github.com/google/adk-python">github.com/google/adk-python</a> (CHANGELOG.md on <code>main</code>); Google Cloud docs. Checked on <strong>2026-12-10</strong>. Code marked <span class="mk ok" title="Executed against ADK 2.16.1" aria-label="Executed against ADK 2.16.1"></span> was executed against 2.16.1 (tool and function paths, without a live LLM call). Everything else was checked against source signatures.</p>
 <p>Status markers used in this plan:</p>
 <ul>
 <li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> <strong>Preview / experimental</strong></li>
@@ -115,7 +115,7 @@ th,td{padding:6px 5px}
 <tr>
 <td><strong>ADK 2.0</strong>: agents run as nodes in a graph engine. <code>BaseAgent</code> subclasses <code>BaseNode</code>. Events gain <code>node_info</code>/<code>output</code>.</td>
 <td>2.0.0 (2026-05-19)</td>
-<td>Every &quot;how ADK runs&quot; mental model from 1.x needs updating. https://adk.dev/2.0/adk-python/</td>
+<td>Every &quot;how ADK runs&quot; mental model from 1.x needs updating. <a href="https://adk.dev/2.0/adk-python/">adk.dev/2.0/adk-python/</a></td>
 </tr>
 <tr>
 <td><span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> <code>SequentialAgent</code> / <code>ParallelAgent</code> / <code>LoopAgent</code> are <strong>deprecated</strong> in favour of <strong><code>google.adk.Workflow</code></strong> (graph workflows, GA).</td>
@@ -208,12 +208,12 @@ tests/                       offline tests per lesson
 </ul>
 <p><strong>Read</strong></p>
 <ul>
-<li>https://adk.dev/get-started/ (quickstart)</li>
-<li>https://adk.dev/agents/llm-agents/</li>
-<li>https://adk.dev/agents/multi-agents/</li>
-<li>https://adk.dev/workflows/collaboration/: <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> agent <code>mode</code> (<code>chat</code> / <code>task</code> / <code>single_turn</code>), <code>finish_task</code></li>
-<li>https://adk.dev/apps/: the <code>App</code> container</li>
-<li>https://adk.dev/2.0/adk-python/: the 2.0 breaking changes. Read it now, even though it is short.</li>
+<li><a href="https://adk.dev/get-started/">adk.dev/get-started/</a> (quickstart)</li>
+<li><a href="https://adk.dev/agents/llm-agents/">adk.dev/agents/llm-agents/</a></li>
+<li><a href="https://adk.dev/agents/multi-agents/">adk.dev/agents/multi-agents/</a></li>
+<li><a href="https://adk.dev/workflows/collaboration/">adk.dev/workflows/collaboration/</a>: <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> agent <code>mode</code> (<code>chat</code> / <code>task</code> / <code>single_turn</code>), <code>finish_task</code></li>
+<li><a href="https://adk.dev/apps/">adk.dev/apps/</a>: the <code>App</code> container</li>
+<li><a href="https://adk.dev/2.0/adk-python/">adk.dev/2.0/adk-python/</a>: the 2.0 breaking changes. Read it now, even though it is short.</li>
 </ul>
 <p><strong>Key facts (verified)</strong></p>
 <ul>
@@ -293,11 +293,11 @@ app = App(name=&quot;warranty_claim&quot;, root_agent=root_agent)
 </ul>
 <p><strong>Read</strong></p>
 <ul>
-<li>https://adk.dev/graphs/ (overview), plus <code>graphs/routes/</code>, <code>graphs/data-handling/</code>, <code>graphs/human-input/</code>, <code>graphs/retry/</code></li>
-<li>https://adk.dev/graphs/dynamic/: <code>@node</code> with <code>ctx.run_node(...)</code> for code-driven loops</li>
-<li>https://adk.dev/agents/workflow-agents/: <span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> now labelled &quot;Deprecated: use graph-based workflows&quot;</li>
-<li>https://adk.dev/agents/custom-agents/: carries a &quot;superseded since ADK 2.0&quot; banner</li>
-<li>https://github.com/google/adk-python/blob/main/CHANGELOG.md: <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> 2.16.0 <strong>breaking change</strong>: <code>Workflow.retry_config</code> is frozen, and a child's policy <em>replaces</em> the parent's</li>
+<li><a href="https://adk.dev/graphs/">adk.dev/graphs/</a> (overview), plus <code>graphs/routes/</code>, <code>graphs/data-handling/</code>, <code>graphs/human-input/</code>, <code>graphs/retry/</code></li>
+<li><a href="https://adk.dev/graphs/dynamic/">adk.dev/graphs/dynamic/</a>: <code>@node</code> with <code>ctx.run_node(...)</code> for code-driven loops</li>
+<li><a href="https://adk.dev/agents/workflow-agents/">adk.dev/agents/workflow-agents/</a>: <span class="mk dp" title="Deprecated" aria-label="Deprecated"></span> now labelled &quot;Deprecated: use graph-based workflows&quot;</li>
+<li><a href="https://adk.dev/agents/custom-agents/">adk.dev/agents/custom-agents/</a>: carries a &quot;superseded since ADK 2.0&quot; banner</li>
+<li><a href="https://github.com/google/adk-python/blob/main/CHANGELOG.md">github.com/google/adk-python/blob/main/CHANGELOG.md</a>: <span class="mk nw" title="Changed recently" aria-label="Changed recently"></span> 2.16.0 <strong>breaking change</strong>: <code>Workflow.retry_config</code> is frozen, and a child's policy <em>replaces</em> the parent's</li>
 </ul>
 <p><strong>Key facts</strong></p>
 <ul>
@@ -373,12 +373,12 @@ claim_flow = Workflow(name=&quot;claim_flow&quot;, edges=[
 </ul>
 <p><strong>Read</strong></p>
 <ul>
-<li>https://adk.dev/tools-custom/ and https://adk.dev/tools-custom/function-tools/</li>
-<li>https://adk.dev/tools-custom/confirmation/</li>
-<li>https://adk.dev/tools-custom/openapi-tools/</li>
-<li>https://adk.dev/tools-custom/mcp-tools/ and https://adk.dev/mcp/</li>
-<li>https://adk.dev/tools-custom/mcp-tools/agent-as-server/ (<code>to_mcp_server</code>, 2.5.0+)</li>
-<li>Samples: https://github.com/google/adk-python/tree/main/contributing/samples (<code>mcp/</code>, <code>hitl/</code>)</li>
+<li><a href="https://adk.dev/tools-custom/">adk.dev/tools-custom/</a> and <a href="https://adk.dev/tools-custom/function-tools/">adk.dev/tools-custom/function-tools/</a></li>
+<li><a href="https://adk.dev/tools-custom/confirmation/">adk.dev/tools-custom/confirmation/</a></li>
+<li><a href="https://adk.dev/tools-custom/openapi-tools/">adk.dev/tools-custom/openapi-tools/</a></li>
+<li><a href="https://adk.dev/tools-custom/mcp-tools/">adk.dev/tools-custom/mcp-tools/</a> and <a href="https://adk.dev/mcp/">adk.dev/mcp/</a></li>
+<li><a href="https://adk.dev/tools-custom/mcp-tools/agent-as-server/">adk.dev/tools-custom/mcp-tools/agent-as-server/</a> (<code>to_mcp_server</code>, 2.5.0+)</li>
+<li>Samples: <a href="https://github.com/google/adk-python/tree/main/contributing/samples">github.com/google/adk-python/tree/main/contributing/samples</a> (<code>mcp/</code>, <code>hitl/</code>)</li>
 </ul>
 <p><strong>Key facts</strong></p>
 <ul>
@@ -475,10 +475,10 @@ root_agent.tools = [dms, submit, AgentTool(agent=coverage_explainer)]  # set the
 </ul>
 <p><strong>Read</strong></p>
 <ul>
-<li>https://adk.dev/a2a/ and https://adk.dev/a2a/intro/</li>
-<li>https://adk.dev/a2a/quickstart-exposing/ and https://adk.dev/a2a/quickstart-consuming/</li>
+<li><a href="https://adk.dev/a2a/">adk.dev/a2a/</a> and <a href="https://adk.dev/a2a/intro/">adk.dev/a2a/intro/</a></li>
+<li><a href="https://adk.dev/a2a/quickstart-exposing/">adk.dev/a2a/quickstart-exposing/</a> and <a href="https://adk.dev/a2a/quickstart-consuming/">adk.dev/a2a/quickstart-consuming/</a></li>
 <li>Samples: <code>contributing/samples/a2a/</code> (<code>a2a_basic</code>, <code>a2a_auth</code>, <code>a2a_human_in_loop</code>, <code>a2a_state_forwarding</code>)</li>
-<li>A2A protocol: https://a2a-protocol.org</li>
+<li>A2A protocol: <a href="https://a2a-protocol.org">a2a-protocol.org</a></li>
 </ul>
 <p><strong>Key facts</strong></p>
 <ul>
@@ -557,12 +557,12 @@ parts = RemoteA2aAgent(name=&quot;parts_lookup&quot;, description=&quot;Shared O
 </ul>
 <p><strong>Read</strong></p>
 <ul>
-<li>https://adk.dev/sessions/, https://adk.dev/sessions/session/, https://adk.dev/sessions/state/</li>
-<li>https://adk.dev/sessions/session/rewind/, and the migration notes under https://adk.dev/sessions/session/migrate/</li>
-<li>https://adk.dev/sessions/memory/</li>
-<li>https://adk.dev/artifacts/</li>
-<li>https://adk.dev/context/compaction/ and https://adk.dev/context/caching/</li>
-<li>https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank</li>
+<li><a href="https://adk.dev/sessions/">adk.dev/sessions/</a>, <a href="https://adk.dev/sessions/session/">adk.dev/sessions/session/</a>, <a href="https://adk.dev/sessions/state/">adk.dev/sessions/state/</a></li>
+<li><a href="https://adk.dev/sessions/session/rewind/">adk.dev/sessions/session/rewind/</a>, and the migration notes under <a href="https://adk.dev/sessions/session/migrate/">adk.dev/sessions/session/migrate/</a></li>
+<li><a href="https://adk.dev/sessions/memory/">adk.dev/sessions/memory/</a></li>
+<li><a href="https://adk.dev/artifacts/">adk.dev/artifacts/</a></li>
+<li><a href="https://adk.dev/context/compaction/">adk.dev/context/compaction/</a> and <a href="https://adk.dev/context/caching/">adk.dev/context/caching/</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions">docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions</a> and <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank">docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank</a></li>
 </ul>
 <p><strong>Key facts</strong></p>
 <ul>
@@ -627,9 +627,9 @@ parts = RemoteA2aAgent(name=&quot;parts_lookup&quot;, description=&quot;Shared O
 </ul>
 <p><strong>Read</strong></p>
 <ul>
-<li>https://adk.dev/callbacks/, https://adk.dev/callbacks/types-of-callbacks/, https://adk.dev/callbacks/design-patterns-and-best-practices/</li>
-<li>https://adk.dev/plugins/ and https://adk.dev/plugins/reflect-and-retry/</li>
-<li>https://adk.dev/runtime/runconfig/</li>
+<li><a href="https://adk.dev/callbacks/">adk.dev/callbacks/</a>, <a href="https://adk.dev/callbacks/types-of-callbacks/">adk.dev/callbacks/types-of-callbacks/</a>, <a href="https://adk.dev/callbacks/design-patterns-and-best-practices/">adk.dev/callbacks/design-patterns-and-best-practices/</a></li>
+<li><a href="https://adk.dev/plugins/">adk.dev/plugins/</a> and <a href="https://adk.dev/plugins/reflect-and-retry/">adk.dev/plugins/reflect-and-retry/</a></li>
+<li><a href="https://adk.dev/runtime/runconfig/">adk.dev/runtime/runconfig/</a></li>
 </ul>
 <p><strong>Key facts</strong></p>
 <ul>
@@ -717,12 +717,12 @@ class ClaimPolicyPlugin(BasePlugin):
 </ul>
 <p><strong>Read</strong></p>
 <ul>
-<li>https://adk.dev/tools-custom/authentication/</li>
-<li>https://adk.dev/safety/ (Agent-Auth versus User-Auth section)</li>
-<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> https://adk.dev/integrations/agent-identity/ (ADK integration, <strong>Preview</strong>)</li>
-<li>https://docs.cloud.google.com/iam/docs/agent-identity-overview and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity</li>
-<li>https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds (Azure/Entra → GCP)</li>
-<li>https://docs.cloud.google.com/iam/docs/workforce-sign-in-microsoft-entra-id</li>
+<li><a href="https://adk.dev/tools-custom/authentication/">adk.dev/tools-custom/authentication/</a></li>
+<li><a href="https://adk.dev/safety/">adk.dev/safety/</a> (Agent-Auth versus User-Auth section)</li>
+<li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> <a href="https://adk.dev/integrations/agent-identity/">adk.dev/integrations/agent-identity/</a> (ADK integration, <strong>Preview</strong>)</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/agent-identity-overview">docs.cloud.google.com/iam/docs/agent-identity-overview</a> and <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity">docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity</a></li>
+<li><a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds">docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-clouds</a> (Azure/Entra → GCP)</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/workforce-sign-in-microsoft-entra-id">docs.cloud.google.com/iam/docs/workforce-sign-in-microsoft-entra-id</a></li>
 </ul>
 <p><strong>Key facts</strong></p>
 <ul>
@@ -808,10 +808,10 @@ claims_api = OpenAPIToolset(spec_str=spec, spec_str_type=&quot;yaml&quot;, auth_
 </ul>
 <p><strong>Read</strong></p>
 <ul>
-<li>https://adk.dev/observability/traces/ (and the other pages under https://adk.dev/observability/)</li>
-<li>OTel GenAI semconv: https://opentelemetry.io/docs/specs/semconv/gen-ai/</li>
-<li>W3C Trace Context: https://www.w3.org/TR/trace-context/</li>
-<li>Source of truth: <code>src/google/adk/telemetry/</code> in https://github.com/google/adk-python (<code>_schema_version.py</code>, <code>context.py</code>, <code>_metrics.py</code>)</li>
+<li><a href="https://adk.dev/observability/traces/">adk.dev/observability/traces/</a> (and the other pages under <a href="https://adk.dev/observability/">adk.dev/observability/</a>)</li>
+<li>OTel GenAI semconv: <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">opentelemetry.io/docs/specs/semconv/gen-ai/</a></li>
+<li>W3C Trace Context: <a href="https://www.w3.org/TR/trace-context/">www.w3.org/TR/trace-context/</a></li>
+<li>Source of truth: <code>src/google/adk/telemetry/</code> in <a href="https://github.com/google/adk-python">github.com/google/adk-python</a> (<code>_schema_version.py</code>, <code>context.py</code>, <code>_metrics.py</code>)</li>
 </ul>
 <p><strong>Key facts (verified in source)</strong></p>
 <ul>
@@ -919,15 +919,15 @@ def init_telemetry():
 </ul>
 <p><strong>Read: evaluation</strong></p>
 <ul>
-<li>https://adk.dev/evaluate/, https://adk.dev/evaluate/criteria/, https://adk.dev/evaluate/user-sim/</li>
+<li><a href="https://adk.dev/evaluate/">adk.dev/evaluate/</a>, <a href="https://adk.dev/evaluate/criteria/">adk.dev/evaluate/criteria/</a>, <a href="https://adk.dev/evaluate/user-sim/">adk.dev/evaluate/user-sim/</a></li>
 <li>Schemas in source: <code>src/google/adk/evaluation/eval_set.py</code>, <code>eval_case.py</code>, <code>eval_config.py</code></li>
 </ul>
 <p><strong>Read: safety</strong></p>
 <ul>
-<li>https://adk.dev/safety/ (its code-execution section is stale and still points at the deprecated Vertex Code Interpreter)</li>
-<li>https://adk.dev/integrations/model-armor/ (the docs lag the code: tool-output screening via <code>tool_output_template_name</code> exists since 2.12.0)</li>
-<li>https://adk.dev/integrations/code-execution/, https://adk.dev/integrations/code-exec-agent-runtime/, https://adk.dev/integrations/gke-code-executor/</li>
-<li>https://docs.cloud.google.com/model-armor/overview</li>
+<li><a href="https://adk.dev/safety/">adk.dev/safety/</a> (its code-execution section is stale and still points at the deprecated Vertex Code Interpreter)</li>
+<li><a href="https://adk.dev/integrations/model-armor/">adk.dev/integrations/model-armor/</a> (the docs lag the code: tool-output screening via <code>tool_output_template_name</code> exists since 2.12.0)</li>
+<li><a href="https://adk.dev/integrations/code-execution/">adk.dev/integrations/code-execution/</a>, <a href="https://adk.dev/integrations/code-exec-agent-runtime/">adk.dev/integrations/code-exec-agent-runtime/</a>, <a href="https://adk.dev/integrations/gke-code-executor/">adk.dev/integrations/gke-code-executor/</a></li>
+<li><a href="https://docs.cloud.google.com/model-armor/overview">docs.cloud.google.com/model-armor/overview</a></li>
 </ul>
 <p><strong>Key facts: evaluation</strong></p>
 <ul>
@@ -1056,25 +1056,25 @@ def init_telemetry():
 </ul>
 <p><strong>Read: config</strong></p>
 <ul>
-<li>https://github.com/google/adk-python/blob/main/docs/guides/agents/config/index.md (the current repo guide, including Workflow edges)</li>
-<li>https://adk.dev/agents/config/ (older: written for &quot;Python v1.11.0&quot; and doesn't cover graphs)</li>
+<li><a href="https://github.com/google/adk-python/blob/main/docs/guides/agents/config/index.md">github.com/google/adk-python/blob/main/docs/guides/agents/config/index.md</a> (the current repo guide, including Workflow edges)</li>
+<li><a href="https://adk.dev/agents/config/">adk.dev/agents/config/</a> (older: written for &quot;Python v1.11.0&quot; and doesn't cover graphs)</li>
 <li>Schema: <code>src/google/adk/agents/config_schemas/AgentConfig.json</code></li>
 </ul>
 <p><strong>Read: models</strong></p>
 <ul>
-<li>https://adk.dev/agents/models/anthropic/</li>
-<li>https://adk.dev/agents/models/litellm/ (note the <strong>LiteLLM 1.82.7/1.82.8 supply-chain advisory</strong> on that page)</li>
-<li>https://adk.dev/agents/models/apigee/</li>
-<li>FallbackModel: the repo guide under <code>docs/guides/models/</code>. https://adk.dev/agents/models/routing/ currently documents <strong>TypeScript</strong> routing only.</li>
+<li><a href="https://adk.dev/agents/models/anthropic/">adk.dev/agents/models/anthropic/</a></li>
+<li><a href="https://adk.dev/agents/models/litellm/">adk.dev/agents/models/litellm/</a> (note the <strong>LiteLLM 1.82.7/1.82.8 supply-chain advisory</strong> on that page)</li>
+<li><a href="https://adk.dev/agents/models/apigee/">adk.dev/agents/models/apigee/</a></li>
+<li>FallbackModel: the repo guide under <code>docs/guides/models/</code>. <a href="https://adk.dev/agents/models/routing/">adk.dev/agents/models/routing/</a> currently documents <strong>TypeScript</strong> routing only.</li>
 </ul>
 <p><strong>Read: deployment</strong></p>
 <ul>
-<li>https://adk.dev/deploy/cloud-run/, https://adk.dev/deploy/gke/, https://adk.dev/deploy/agent-runtime/</li>
-<li>https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime and https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent</li>
-<li>Regions: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations</li>
-<li>Pricing: https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing</li>
-<li>SLA index: https://cloud.google.com/terms/sla and https://cloud.google.com/vertex-ai/sla</li>
-<li>Scaffolding: https://github.com/google/agents-cli (successor to the archived agent-starter-pack)</li>
+<li><a href="https://adk.dev/deploy/cloud-run/">adk.dev/deploy/cloud-run/</a>, <a href="https://adk.dev/deploy/gke/">adk.dev/deploy/gke/</a>, <a href="https://adk.dev/deploy/agent-runtime/">adk.dev/deploy/agent-runtime/</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime">docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime</a> and <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent">docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent</a></li>
+<li>Regions: <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations</a></li>
+<li>Pricing: <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">cloud.google.com/products/gemini-enterprise-agent-platform/pricing</a></li>
+<li>SLA index: <a href="https://cloud.google.com/terms/sla">cloud.google.com/terms/sla</a> and <a href="https://cloud.google.com/vertex-ai/sla">cloud.google.com/vertex-ai/sla</a></li>
+<li>Scaffolding: <a href="https://github.com/google/agents-cli">github.com/google/agents-cli</a> (successor to the archived agent-starter-pack)</li>
 </ul>
 <p><strong>Key facts: config</strong></p>
 <ul>
@@ -1116,7 +1116,7 @@ def init_telemetry():
 <li><span class="mk pv" title="Preview / experimental" aria-label="Preview / experimental"></span> A2A hosting is Preview.</li>
 </ul>
 </li>
-<li><strong>SLA: no published SLA covers Agent Runtime or Agent Engine</strong> (the Vertex/Gemini platform SLA doesn't list it, and pre-GA features are excluded). Cloud Run and GKE have published SLAs: https://cloud.google.com/run/sla and https://cloud.google.com/kubernetes-engine/sla.</li>
+<li><strong>SLA: no published SLA covers Agent Runtime or Agent Engine</strong> (the Vertex/Gemini platform SLA doesn't list it, and pre-GA features are excluded). Cloud Run and GKE have published SLAs: <a href="https://cloud.google.com/run/sla">cloud.google.com/run/sla</a> and <a href="https://cloud.google.com/kubernetes-engine/sla">cloud.google.com/kubernetes-engine/sla</a>.</li>
 </ul>
 <p><strong>Deployment decision matrix (platform view)</strong></p>
 <div class="scroll"><table>

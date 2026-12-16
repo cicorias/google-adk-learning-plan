@@ -128,3 +128,7 @@ run = "uv run scripts/deploy.py destroy"
 [tasks.page]
 description = "Render the learning plan to site/index.html"
 run = "uv run scripts/build_page.py"
+
+[tasks.overview]
+description = "Build docs/adk-learning-plan-overview.pdf (needs Chrome, Chromium or Edge): -- [--html]"
+run = "uv run scripts/build_overview.py"
