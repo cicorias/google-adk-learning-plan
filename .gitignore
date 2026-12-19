@@ -37,6 +37,6 @@ service-account*.json
 terraform.tfvars
 
 # Installed by `mise run setup` (agents-cli / npx skills); reproducible, not ours to vendor
-.claude/skills/google-agents-cli-*/
+.claude/skills/google-agents-cli-*
 .agents/
 skills-lock.json
