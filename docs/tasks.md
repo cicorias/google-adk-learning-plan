@@ -17,6 +17,12 @@ Day arguments accept `1`…`10`, `03`, `day03`, `capstone` (lesson 11) and `fina
 | [`setup:skills`](#setupskills) | 💻 | node | `.claude/skills/` (or your agent's folder) |
 | [`setup:gcloud`](#setupgcloud) | ☁️ | gcloud | gcloud config, ADC file, enables Vertex AI API, `.env` |
 | [`doctor`](#doctor) | 💻 | — | nothing |
+| [`update:check`](#updatecheck) | 💻 | — | nothing |
+| [`update`](#update) | 💻 | node | everything the `update:*` tasks below change |
+| [`update:tools`](#updatetools) | 💻 | — | mise installs (not `mise.toml`) |
+| [`update:deps`](#updatedeps) | 💻 | — | `uv.lock`, `.venv/` |
+| [`update:agents-cli`](#updateagents-cli) | 💻 | node | the `agents-cli` uv tool, `.claude/skills/` |
+| [`update:mcp`](#updatemcp) | 💻 | — | uv cache |
 | [`labs:generate`](#labsgenerate) | ⚠️ | — | **replaces** `labs/*/` and `solution/` |
 | [`labs:check`](#labscheck) | 💻 | — | nothing |
 | [`labs:list`](#labslist) | 💻 | — | nothing |
@@ -87,6 +93,39 @@ Prints tool versions, which model access is configured (API key, or Vertex plus 
 missing. It makes no model call; `mise run chat -- 1` is the real check.
 
 ---
+
+## Updating
+
+`scripts/update.py` updates what `setup` installed, **within the version ranges already pinned**. Moving a range
+(a new Python minor or Node major in `mise.toml`, a new google-adk minor in `pyproject.toml`) is a deliberate edit,
+plus CLAUDE.md for ADK. After any update, run `mise run ci` and review `git diff uv.lock`.
+
+### `update:check`
+Changes nothing. Shows `mise outdated` (in range) and `mise outdated --bump` (outside the ranges),
+`uv lock --upgrade --dry-run`, the latest google-adk on PyPI against the lock, and `uv tool list --outdated`.
+
+### `update`
+`update:tools`, `update:deps`, `update:agents-cli` and `update:mcp`, in that order.
+
+### `update:tools`
+`mise upgrade`: the newest release inside each range in `mise.toml` (for example the latest 3.14.x). `mise.toml` is not
+changed. `mise run update:tools -- node` upgrades only Node.
+
+### `update:deps`
+`uv lock --upgrade`, then `uv sync`, each tried up to 4 times. They use the index your uv config sets
+(`~/.config/uv/uv.toml`, `UV_INDEX_URL` or `UV_DEFAULT_INDEX`), so a company proxy or mirror works. The committed
+`uv.lock` must resolve from pypi.org, though: if the new lock names another index, the task says so, and you
+shouldn't commit it. Where pypi.org is reachable, `-- --pypi` resolves from it for this run only. Use
+`-- --package ruff` (repeatable) to upgrade only some packages.
+
+### `update:agents-cli`
+`uv tool upgrade google-agents-cli`, then `agents-cli update --workspace --yes`, which updates the skills in
+`.claude/skills/` through `npx skills`. `setup:skills` alone doesn't upgrade the CLI (see TIPS.md). Use
+`-- --global` if you installed the skills with `--global-skills`. Restart your coding agent afterwards.
+
+### `update:mcp`
+For each `uvx` server in `.mcp.json` (the ADK docs server, `mcpdoc`), runs `uvx --refresh … --version` so the
+cached environment is rebuilt with the latest release. Restart your coding agent afterwards.
 
 ## Labs and code quality
 

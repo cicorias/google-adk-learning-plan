@@ -18,6 +18,7 @@ You only need [mise](https://mise.jdx.dev). It installs everything else: Python 
 ```bash
 mise run setup               # tools, Python deps, .env, agents-cli + ADK skills for Claude Code
 mise run doctor              # check tools and model credentials
+mise run update:check        # later: what is out of date (mise run update applies it)
 mise run test -- 1           # lesson 1, offline (no credentials needed)
 mise run web -- 1 --start    # work on lesson 1 in the ADK dev UI (needs a model: edit .env)
 ```

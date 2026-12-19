@@ -17,23 +17,8 @@ import argparse
 import os
 import shutil
 import sys
-import time
 
-from _common import ROOT, run
-
-ATTEMPTS = 4
-
-
-def run_retried(cmd: list[str], what: str) -> int:
-    """Run cmd up to ATTEMPTS times: lagging package mirrors fail on files they haven't cached yet."""
-    for attempt in range(1, ATTEMPTS + 1):
-        rc = run(cmd, cwd=ROOT, check=False)
-        if rc == 0 or attempt == ATTEMPTS:
-            return rc
-        delay = 2 * attempt
-        print(f"   {what} failed (exit {rc}); retrying in {delay}s ({attempt + 1}/{ATTEMPTS})", file=sys.stderr)
-        time.sleep(delay)
-    return rc
+from _common import ROOT, run, run_retried
 
 
 def main() -> None:

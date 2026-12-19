@@ -30,6 +30,31 @@ run = "uv run scripts/gcloud_setup.py"
 description = "Check tools and model credentials"
 run = "uv run scripts/doctor.py"
 
+# ------------------------------------------------------------------------------------------------ update
+[tasks."update:check"]
+description = "Report outdated tools, Python deps, agents-cli (in and outside the pinned ranges); changes nothing"
+run = "uv run --no-project scripts/update.py check"
+
+[tasks.update]
+description = "Update tools, Python deps, agents-cli + skills and the ADK docs MCP server, within pinned ranges"
+run = "uv run --no-project scripts/update.py all"
+
+[tasks."update:tools"]
+description = "mise upgrade within the ranges in mise.toml: -- [tool ...]"
+run = "uv run --no-project scripts/update.py tools"
+
+[tasks."update:deps"]
+description = "uv lock --upgrade within pyproject.toml ranges (your uv index), then uv sync: -- [--package NAME] [--pypi]"
+run = "uv run --no-project scripts/update.py deps"
+
+[tasks."update:agents-cli"]
+description = "uv tool upgrade google-agents-cli, then update its skills: -- [--global]"
+run = "uv run --no-project scripts/update.py agents-cli"
+
+[tasks."update:mcp"]
+description = "Refresh the cached uvx environment of each uvx MCP server in .mcp.json"
+run = "uv run --no-project scripts/update.py mcp"
+
 # ------------------------------------------------------------------------------------------------ labs
 [tasks."labs:generate"]
 description = "Regenerate labs/*/{start,solution} and solution/ from the annotated source/"

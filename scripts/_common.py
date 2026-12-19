@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,6 +84,22 @@ def run(cmd: list[str], *, cwd: Path | None = None, env: dict[str, str] | None =
     if check and proc.returncode != 0:
         raise SystemExit(proc.returncode)
     return proc.returncode
+
+
+RETRY_ATTEMPTS = 4
+
+
+def run_retried(cmd: list[str], what: str, env: dict[str, str] | None = None) -> int:
+    """Run cmd in ROOT up to RETRY_ATTEMPTS times: lagging package mirrors fail on files they haven't cached yet."""
+    rc = 1
+    for attempt in range(1, RETRY_ATTEMPTS + 1):
+        rc = run(cmd, cwd=ROOT, env=env, check=False)
+        if rc == 0 or attempt == RETRY_ATTEMPTS:
+            return rc
+        delay = 2 * attempt
+        print(f"   {what} failed (exit {rc}); retrying in {delay}s ({attempt + 1}/{RETRY_ATTEMPTS})", file=sys.stderr)
+        time.sleep(delay)
+    return rc
 
 
 def need(tool: str, hint: str) -> str:
